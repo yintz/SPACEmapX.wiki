@@ -1,1 +1,0 @@
-This is the tutorial page of SPACEmapX
