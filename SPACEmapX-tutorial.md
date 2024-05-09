@@ -1,13 +1,16 @@
 
-
-
-
 # This is the tutorial page of SPACEmapX
 
 
 # Quick Start
+spatial transcriptomics copy number variation needs gene expression matrix and annotation file for each spots. 
+they name as filtered_feature_bc_matrix.h5 and csv files(exported from loupe browser(all data points annotated by pathologist or other methods to tell the difference of the different dataset.)
 
 # software Requirements 
+R,
+Loupe browser,
+Rstudio
+
 
 # Data requirement
 
