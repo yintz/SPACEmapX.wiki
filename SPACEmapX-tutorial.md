@@ -1,6 +1,8 @@
 
 # This is the tutorial page of SPACEmapX
 
+it is on development stages and will soon be publish as a standard version.
+
 
 # Quick Start
 spatial transcriptomics copy number variation needs gene expression matrix and annotation file for each spots. 
