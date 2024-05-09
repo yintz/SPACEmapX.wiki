@@ -16,7 +16,7 @@ Rstudio
 
 # Data requirement
 for multiple samples analysis, it needs a csv file build by users to have these information as input.
-
+![](man/DataDemo.png)
 
 
 # Citation
