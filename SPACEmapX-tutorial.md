@@ -19,10 +19,10 @@ for multiple samples analysis, it needs a csv file build by users to have these 
 ![](man/DataDemo.png)
 ![](https://github.com/yintz/SPACEmapX/tree/3aa863eb1cc5eb2c51a320bec94889f7e506eca9/man)
 ![](R/DataDemo.png)
-![Alt text of the image](https://github.com/yintz/SPACEmapX/repository/R/DataDemo.png)
+![Alt text of the image](https://github.com/yintz/SPACEmapX/blob/e6ac25ed7703291154ab63e4ce0d3cd9a9ec149a/R/DataDemo.png)
 
-
-
+[
+](https://github.com/yintz/SPACEmapX/blob/e6ac25ed7703291154ab63e4ce0d3cd9a9ec149a/R/DataDemo.png)
 
 # Citation
 
