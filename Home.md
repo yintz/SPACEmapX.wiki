@@ -1,1 +1,34 @@
-function
+SPACEmapX tutorial
+
+
+
+
+
+# This is the tutorial page of SPACEmapX
+
+it is on development stages and will soon be publish as a standard version.
+
+
+# Quick Start
+spatial transcriptomics copy number variation needs gene expression matrix and annotation file for each spots. 
+they name as filtered_feature_bc_matrix.h5 and csv files(exported from loupe browser(all data points annotated by pathologist or other methods to tell the difference of the different dataset.)
+
+# software Requirements 
+R,
+Loupe browser,
+Rstudio
+
+
+# Data requirement
+for multiple samples analysis, it needs a csv file build by users to have these information as input.
+![](man/DataDemo.png)
+![](https://github.com/yintz/SPACEmapX/tree/3aa863eb1cc5eb2c51a320bec94889f7e506eca9/man)
+![](R/DataDemo.png)
+![Alt text of the image](https://github.com/yintz/SPACEmapX/blob/e6ac25ed7703291154ab63e4ce0d3cd9a9ec149a/R/DataDemo.png)
+
+[
+](https://github.com/yintz/SPACEmapX/blob/e6ac25ed7703291154ab63e4ce0d3cd9a9ec149a/R/DataDemo.png)
+
+# Citation
+
+# Funding 
