@@ -4,9 +4,9 @@ SPACEmapX tutorial
 
 
 
-# This is the tutorial page of SPACEmapX
+# SPACEmapX tutorial page
 
-it is on development stages and will soon be publish as a standard version.
+It is on development stages and will soon be publish as a standard version.
 
 
 # Quick Start
