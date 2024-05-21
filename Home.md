@@ -1,9 +1,3 @@
-SPACEmapX tutorial
-
-
-
-
-
 # SPACEmapX tutorial page
 
 It is on development stages and will soon be publish as a standard version.
