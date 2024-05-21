@@ -33,11 +33,11 @@ for multiple samples analysis, it needs a csv file build by users to have these 
 # Working Flow
 
 
-# Reference selection
+## Reference selection
 
-## Clusters spots based method
+### Clusters spots based method
 
-## Pathology annotation spots based method
+### Pathology annotation spots based method
 
 # Citation
 
