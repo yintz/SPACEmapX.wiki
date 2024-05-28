@@ -28,8 +28,7 @@ for multiple samples analysis, it needs a csv file build by users to have these 
 
 
 ## Patient samples
-[
-](https://github.com/yintz/SPACEmapX/blob/main/Figures/results.png)
+![image](https://github.com/yintz/SPACEmapX/blob/main/Figures/results.png)
 
 
 
