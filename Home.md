@@ -205,9 +205,21 @@ Ref_infCNVNoGroup = infercnv::run(Ref_infCNVNoGroup,
 
 
 
+```r
+clustering <- read.dendrogram(file="./Clone/infercnv.preliminary.observations_dendrogram.txt")
+clustering_phylo <- as.phylo(clustering)
+my.subtrees = subtrees(clustering_phylo)  # subtrees() to subset
+png("clustering_phylo.png",width=10000,height=10500, res = 300)
+plot(clustering_phylo,show.tip.label = FALSE)
+nodelabels(text=1:clustering_phylo$Nnode,node=1:clustering_phylo$Nnode+Ntip(clustering_phylo))
+dev.off()
+```
 
+```r
+TwigID<-3
+ShowTwig(TrigID)
 
-
+```
 
 
 
