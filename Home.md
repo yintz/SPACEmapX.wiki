@@ -43,7 +43,25 @@ for multiple samples analysis, it needs a csv file build by users to have these 
 
 
 # Working Flow
+summaries all data needed.
 
+run each individual section without Reference.
+
+select the quietest twig for each section.
+
+merge all quietest twig together and rerun it without reference.
+
+selected the quietest twig from the result as patient Specific Ref for all. 
+
+run each section again with this reference and select different clone using twig number.
+
+select each clone, combined all clone to plot the global clone heat map.
+
+re-arrange all the clones in order and merge the same clones
+
+based on CNV status, set clone name a-z and X 1 2 3 etc for metastasis clones.
+
+using the clone CSV file and load into loupe browser to make global clone map for illustration. 
 
 ## Patient samples
 ![image](https://github.com/yintz/SPACEmapX/blob/main/Figures/results.png)
