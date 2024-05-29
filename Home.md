@@ -86,6 +86,13 @@ based on this pathologist annotation, it has more accurate spots and less number
 
 # 10X ST HD slides copy number variation methods
 
+10x FFPE V2 HD is the high resolution HD, it contains more than 42 million 2um square. the barcode naming system has changed and also the size of the expression matrix is around 92G high, so I recommend to use a workstation has at least 200G memory to handle the data.
+
+because of the reading is relatively low in each 2um square now. I removed the criteria UMI count >500. 
+
+
+I use 8um H5 expression matrix(contain loupe browser file) as input file. based on this, we can change to magnitude of 8um, like 16um 24um etc. I also created a function change the size of bin.
+
 # Citation
 
 # Funding 
