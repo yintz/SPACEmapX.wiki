@@ -53,7 +53,7 @@ merge all quietest twig together and rerun it without reference.
 
 selected the quietest twig from the result as patient Specific Ref for all. 
 
-run each section again with this reference and select different clone using twig number.
+run each section (check below:pathological interested spots/cluster based spots) again with this reference and select different clone using twig number.
 
 select each clone, combined all clone to plot the global clone heat map.
 
@@ -71,12 +71,18 @@ using the clone CSV file and load into loupe browser to make global clone map fo
 ## Reference selection
 inferCNV analysis needs a Reference zone examine the cancer part to find out the copy number variation. 
 
-we use 
- 
+
 
 ### Clusters spots based method
+for 10x FFPE V2 slides, 11mm has around 14k spots,(It is a time-consuming job for pathologies to annotate all spots for benign, cancer stages, stroma, etc).and in this test, normally, it requires many sections, like several from prostate local cancer. several lymph nodes sections. it is even harder for most of lab. if you don't have such requirement, you can run analysis based on cluster and gene expression.
+
+
 
 ### Pathology annotation spots based method
+if you have pathlogist to annotate all spots for each section. we recommended to have multiple pathologists to annotate and compare the different spots for double verification.
+
+based on this pathologist annotation, it has more accurate spots and less number of spots to reduce the computation power.
+
 
 # 10X ST HD slides copy number variation methods
 
