@@ -24,7 +24,7 @@ the methods is in here.
 spatial transcriptomics copy number variation needs gene expression matrix and annotation file for each spots. 
 they name as filtered_feature_bc_matrix.h5 and csv files(exported from loupe browser(all data points annotated by pathologist or other methods to tell the difference of the different dataset.)
 
-# software Requirements 
+# Software Requirements 
 R,  
 Loupe browser,  
 workstation(either Windows/linux based)  
@@ -51,6 +51,10 @@ for multiple samples analysis, it needs a csv file build by users to have these 
 
 
 ## Reference selection
+inferCNV analysis needs a Reference zone examine the cancer part to find out the copy number variation. 
+
+we use 
+ 
 
 ### Clusters spots based method
 
