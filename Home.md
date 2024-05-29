@@ -120,10 +120,12 @@ library(Cairo)
 library(infercnv)
 ```
 
-
+``` r
 setwd("./Pt2")
+``` 
 
 # # reads the expression matrix into R
+```r
 A1_ENSBMLID_Counts<-ImportCountData("A1", "./A1/filtered_feature_bc_matrix.h5")
 A2_ENSBMLID_Counts<-ImportCountData("A2", "./A2/filtered_feature_bc_matrix.h5")
 A3_ENSBMLID_Counts<-ImportCountData("A3", "./A3/filtered_feature_bc_matrix.h5")
@@ -148,7 +150,7 @@ P3_Histology <- ImportHistologicalAnnotations("P3", "./P3/P3.csv")
 P4_Histology <- ImportHistologicalAnnotations("P4", "./P4/P4.csv")
 LCI1_Histology <- ImportHistologicalAnnotations("LCI1", "./LCI1/LCI1.csv")
 LII1_Histology <- ImportHistologicalAnnotations("LII1", "./LII1/LII1.csv")
-
+``` 
 
 # Citation
 
