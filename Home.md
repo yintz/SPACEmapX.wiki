@@ -55,7 +55,11 @@ for multiple samples analysis, it needs a csv file build by users to have these 
 
 ### Pathology annotation spots based method
 
+# 10X ST HD slides copy number variation methods
+
 # Citation
 
 # Funding 
+
+
 
