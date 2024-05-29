@@ -16,7 +16,7 @@ Now, we have 10 patients and each patients has around 10 slides with total 2mill
 
 
 SpaceMapX also include the methods to work with 10x ST HD slides. 
-the methods is in here.
+the methods is in below. 
 
 
 
