@@ -152,6 +152,80 @@ LCI1_Histology <- ImportHistologicalAnnotations("LCI1", "./LCI1/LCI1.csv")
 LII1_Histology <- ImportHistologicalAnnotations("LII1", "./LII1/LII1.csv")
 ``` 
 
+
+
+```r
+A1_Joined_Counts <- MergingCountAndAnnotationData("A1",A1_Histology, A1_ENSBMLID_Counts)
+A2_Joined_Counts <- MergingCountAndAnnotationData("A2",A2_Histology, A2_ENSBMLID_Counts)
+A3_Joined_Counts <- MergingCountAndAnnotationData("A3",A3_Histology, A3_ENSBMLID_Counts)
+A4_Joined_Counts <- MergingCountAndAnnotationData("A4",A4_Histology, A4_ENSBMLID_Counts)
+A5_Joined_Counts <- MergingCountAndAnnotationData("A5",A5_Histology, A5_ENSBMLID_Counts)
+P1_Joined_Counts <- MergingCountAndAnnotationData("P1",P1_Histology, P1_ENSBMLID_Counts)
+P2_Joined_Counts <- MergingCountAndAnnotationData("P2",P2_Histology, P2_ENSBMLID_Counts)
+P3_Joined_Counts <- MergingCountAndAnnotationData("P3",P3_Histology, P3_ENSBMLID_Counts)
+P4_Joined_Counts <- MergingCountAndAnnotationData("P4",P4_Histology, P4_ENSBMLID_Counts)
+LCI1_Joined_Counts <- MergingCountAndAnnotationData("LCI1",LCI1_Histology, LCI1_ENSBMLID_Counts)
+LII1_Joined_Counts <- MergingCountAndAnnotationData("LII1",LII1_Histology, LII1_ENSBMLID_Counts)
+
+
+
+Counts_joined <- A1_Joined_Counts %>% replace(., is.na(.), 0)
+Counts_joined <- Counts_joined %>% column_to_rownames(., var = "Genes")
+write.table(Counts_joined, "countMatrix.tsv", sep = "\t")
+MergeAllAnnotation<-A1_Joined_Counts
+MergedAll_Final <- FinalAnnotations(MergeAllAnnotation, Counts_joined)
+write.table(MergedAll_Final, "Annotations.tsv", 
+            sep = "\t",
+            quote = FALSE, 
+            col.names = FALSE, 
+            row.names = FALSE)
+
+
+Ref_infCNV <- infercnv::CreateInfercnvObject(raw_counts_matrix="countMatrix.tsv", 
+                                             gene_order_file="./siCNV_GeneOrderFile.tsv",
+                                             annotations_file="./Annotations.tsv",
+                                             delim="\t",
+                                             ref_group_names= NULL,
+                                             chr_exclude = c("ChrM"))
+
+Ref_infCNVNoGroup = infercnv::run(Ref_infCNVNoGroup,
+                                  cutoff=0.1,
+                                  out_dir="./Clone", 
+                                  num_threads = 10,
+                                  denoise=T,
+                                  output_format = "png",
+                                  hclust_method='ward.D2',
+                                  cluster_by_groups=F,
+                                  analysis_mode = "samples",
+                                  tumor_subcluster_partition_method = "qnorm",
+                                  HMM=F)
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 # Citation
 
 # Funding 
