@@ -93,6 +93,63 @@ because of the reading is relatively low in each 2um square now. I removed the c
 
 I use 8um H5 expression matrix(contain loupe browser file) as input file. based on this, we can change to magnitude of 8um, like 16um 24um etc. I also created a function change the size of bin.
 
+# Script
+
+``` r
+install.packages("remotes")
+remotes::install_github("yintz/SPACEmapX")
+
+library(devtools)
+library(ape)
+library(phylogram)
+library(tidyverse)
+library(preprocessCore)
+
+library(Seurat)
+library(ggplot2)
+library(patchwork)
+library(dplyr)
+library(remotes)
+library(devtools)
+library(ape)
+library(phylogram)
+library(tidyverse)
+
+library(hdf5r)
+library(Cairo)
+library(infercnv)
+```
+
+
+setwd("./Pt2")
+
+# # reads the expression matrix into R
+A1_ENSBMLID_Counts<-ImportCountData("A1", "./A1/filtered_feature_bc_matrix.h5")
+A2_ENSBMLID_Counts<-ImportCountData("A2", "./A2/filtered_feature_bc_matrix.h5")
+A3_ENSBMLID_Counts<-ImportCountData("A3", "./A3/filtered_feature_bc_matrix.h5")
+A4_ENSBMLID_Counts<-ImportCountData("A4", "./A4/filtered_feature_bc_matrix.h5")
+A5_ENSBMLID_Counts<-ImportCountData("A5", "./A5/filtered_feature_bc_matrix.h5")
+P1_ENSBMLID_Counts<-ImportCountData("P1", "./P1/filtered_feature_bc_matrix.h5")
+P2_ENSBMLID_Counts<-ImportCountData("P2", "./P2/filtered_feature_bc_matrix.h5")
+P3_ENSBMLID_Counts<-ImportCountData("P3", "./P3/filtered_feature_bc_matrix.h5")
+P4_ENSBMLID_Counts<-ImportCountData("P4", "./P4/filtered_feature_bc_matrix.h5")
+LCI1_ENSBMLID_Counts<-ImportCountData("LCI1", "./LCI1/filtered_feature_bc_matrix.h5")
+LII1_ENSBMLID_Counts<-ImportCountData("LII1", "./LII1/filtered_feature_bc_matrix.h5")
+
+
+A1_Histology <- ImportHistologicalAnnotations("A1", "./A1/A1.csv")
+A2_Histology <- ImportHistologicalAnnotations("A2", "./A2/A2.csv")
+A3_Histology <- ImportHistologicalAnnotations("A3", "./A3/A3.csv")
+A4_Histology <- ImportHistologicalAnnotations("A4", "./A4/A4.csv")
+A5_Histology <- ImportHistologicalAnnotations("A5", "./A5/A5.csv")
+P1_Histology <- ImportHistologicalAnnotations("P1", "./P1/P1.csv")
+P2_Histology <- ImportHistologicalAnnotations("P2", "./P2/P2.csv")
+P3_Histology <- ImportHistologicalAnnotations("P3", "./P3/P3.csv")
+P4_Histology <- ImportHistologicalAnnotations("P4", "./P4/P4.csv")
+LCI1_Histology <- ImportHistologicalAnnotations("LCI1", "./LCI1/LCI1.csv")
+LII1_Histology <- ImportHistologicalAnnotations("LII1", "./LII1/LII1.csv")
+
+
 # Citation
 
 # Funding 
