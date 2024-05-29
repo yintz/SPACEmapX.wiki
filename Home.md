@@ -124,7 +124,7 @@ library(infercnv)
 setwd("./Pt2")
 ``` 
 
-# # reads the expression matrix into R
+Reads the expression matrix into R
 ```r
 A1_ENSBMLID_Counts<-ImportCountData("A1", "./A1/filtered_feature_bc_matrix.h5")
 A2_ENSBMLID_Counts<-ImportCountData("A2", "./A2/filtered_feature_bc_matrix.h5")
