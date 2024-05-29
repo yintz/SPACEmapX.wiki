@@ -1,4 +1,4 @@
-# SPACEmapX tutorial page
+# SPACEmapX Tutorial Page
 
 It is on development stages and will soon be publish as a standard version.
 
