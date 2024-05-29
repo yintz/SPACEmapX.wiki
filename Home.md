@@ -3,6 +3,23 @@
 It is on development stages and will soon be publish as a standard version.
 
 
+# Introduction
+Spatial transcriptomics technology provides histology images with transcriptomic data.it revelotionaized the cancer research compared with single cells and bulk RNA technology without knowing cancer image. 
+
+Copy number variation is a common pattern seen in cancer development. it is rare in other types of diseases. 
+
+inferCNV is computational methods to infer the copy number variations using transcriptomical data. 
+
+we developed this package (spatialinferCNV) to using inferCNV method adopted into spatial transcriptomical slides.
+
+Now, we have 10 patients and each patients has around 10 slides with total 2million transcriptomical data. the spatialinferCNV package can not coop with multiple samples. so we developed this new packages called SpaceMapX.
+
+
+SpaceMapX also include the methods to work with 10x ST HD slides. 
+the methods is in here.
+
+
+
 # Quick Start
 spatial transcriptomics copy number variation needs gene expression matrix and annotation file for each spots. 
 they name as filtered_feature_bc_matrix.h5 and csv files(exported from loupe browser(all data points annotated by pathologist or other methods to tell the difference of the different dataset.)
