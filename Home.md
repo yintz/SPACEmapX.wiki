@@ -25,9 +25,10 @@ spatial transcriptomics copy number variation needs gene expression matrix and a
 they name as filtered_feature_bc_matrix.h5 and csv files(exported from loupe browser(all data points annotated by pathologist or other methods to tell the difference of the different dataset.)
 
 # software Requirements 
-R,
-Loupe browser,
-Rstudio
+R,  
+Loupe browser,  
+workstation(either Windows/linux based)  
+
 
 
 # Data requirement
