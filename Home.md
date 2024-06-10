@@ -117,7 +117,8 @@ library(tidyverse)
 
 library(hdf5r)
 library(Cairo)
-library(infercnv)
+devtools::install_github("broadinstitute/infercnv@RELEASE_3_16")
+
 ```
 
 ``` r
