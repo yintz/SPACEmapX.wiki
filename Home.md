@@ -37,7 +37,7 @@ for multiple samples analysis, it needs a csv file build by users to have these 
 
 [
 ](https://github.com/yintz/SPACEmapX/blob/e6ac25ed7703291154ab63e4ce0d3cd9a9ec149a/R/DataDemo.png)
-Save this File as "STtable.csv"
+Save this File as "SpatialDataTable.csv"
 
 # Working Flow
 summaries all data needed.
