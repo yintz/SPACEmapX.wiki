@@ -1,6 +1,6 @@
 # SPACEmapX Tutorial Page
 
-This page is currently under development and will soon be publish as a standard version.
+This page is currently under development and will soon be published as a standard version.
 
 
 # Introduction
@@ -123,7 +123,14 @@ setwd("./Pt2")
 ``` 
 
 Reads the expression matrix into R
+if you have CSV file created as above.
 ```r
+dateable<-read.csv("SpatialDataTable.csv")
+
+```
+
+```r
+
 A1_ENSBMLID_Counts<-ImportCountData("A1", "./A1/filtered_feature_bc_matrix.h5")
 A2_ENSBMLID_Counts<-ImportCountData("A2", "./A2/filtered_feature_bc_matrix.h5")
 A3_ENSBMLID_Counts<-ImportCountData("A3", "./A3/filtered_feature_bc_matrix.h5")
