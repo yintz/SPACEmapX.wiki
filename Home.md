@@ -129,8 +129,9 @@ dateable<-read.csv("SpatialDataTable.csv")
 
 ```
 
-```r
 
+If you didn't create a CSV file, you can use this to load the data
+```r
 A1_ENSBMLID_Counts<-ImportCountData("A1", "./A1/filtered_feature_bc_matrix.h5")
 A2_ENSBMLID_Counts<-ImportCountData("A2", "./A2/filtered_feature_bc_matrix.h5")
 A3_ENSBMLID_Counts<-ImportCountData("A3", "./A3/filtered_feature_bc_matrix.h5")
