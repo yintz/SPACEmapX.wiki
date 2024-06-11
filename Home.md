@@ -63,7 +63,8 @@ using the clone CSV file and load into loupe browser to make global clone map fo
 ## Patient samples
 ![image](https://github.com/yintz/SPACEmapX/blob/main/Figures/results.png)
 
-
+## Results Demo
+![image](https://github.com/yintz/SPACEmapX/blob/main/Figures/P15.preliminary.png)
 
 ## Reference selection
 inferCNV analysis needs a Reference zone examine the cancer part to find out the copy number variation. 
