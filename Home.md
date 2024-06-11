@@ -1,24 +1,19 @@
 # SPACEmapX Tutorial Page
 
-It is on development stages and will soon be publish as a standard version.
+This page is currently under development and will soon be publish as a standard version.
 
 
 # Introduction
-Spatial transcriptomics technology provides histology images with transcriptomic data.it revelotionaized the cancer research compared with single cells and bulk RNA technology without knowing cancer image. 
+Spatial transcriptomics technology provides in situ whole-transcriptome data localised to high resolution tissue regions. It is beginning to transform our understanding of somatic events underlying the development of cancer, compared with previous bulk RNA or even single cell technology. 
 
-Copy number variation is a common pattern seen in cancer development. it is rare in other types of diseases. 
+Copy number alterations (CNA) are a common feature of cancer development, and can be used to interrogate clonal phylogenetics in pre-cancer and cancerous cells. inferCNV is a computational method to infer the copy number variations from transcriptomical data. It was initially developed for use in single cell RNAseq data (Patel et al, Science 2014) and we have repurposed it for use with visium spatial transcriptomics, developing a package called spatialinferCNV (https://github.com/aerickso/SpatialInferCNV).
 
-inferCNV is computational methods to infer the copy number variations using transcriptomical data. 
+Here we extend this package to incorporate the latest visium spatial transcriptomic chemistries (Visium v2 and Visium HD), providing a guide to undertake the following analyses
+1. Selection of appropriate patient-specific reference set
+2. Generation of a "global" inferCNV heatmap for multiple sections from a single patient
+3. Construction of a unifying 
 
-we developed this package (spatialinferCNV) to using inferCNV method adopted into spatial transcriptomical slides.
-
-Now, we have 10 patients and each patients has around 10 slides with total 2million transcriptomical data. the spatialinferCNV package can not coop with multiple samples. so we developed this new packages called SpaceMapX.
-
-
-SpaceMapX also include the methods to work with 10x ST HD slides. 
-the methods is in below. 
-
-
+For illustration, we have applied SPACEmapX to 10 patients including both prostate and lymph node tissue. Each patients had approximately 10 sections (11mm or 6.5mmsq), totallying 2million transcriptomical data points (spots). Of note, inferCNV is limited to approximately 40,000 data points for plotting, so we demonstrate how to combine 100,000+ spots from a single patient by random selection of spots from each "clone" to facitate inclusion into a "global heatmap" prior to generation of phylogenetic trees and spatial data visulatisation.
 
 # Quick Start
 spatial transcriptomics copy number variation needs gene expression matrix and annotation file for each spots. 
