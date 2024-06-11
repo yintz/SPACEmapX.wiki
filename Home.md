@@ -11,7 +11,9 @@ Copy number alterations (CNA) are a common feature of cancer development, and ca
 Here we extend this package to incorporate the latest visium spatial transcriptomic chemistries (Visium v2 and Visium HD), providing a guide to undertake the following analyses
 1. Selection of appropriate patient-specific reference set
 2. Generation of a "global" inferCNV heatmap for multiple sections from a single patient
-3. Construction of a unifying 
+3. Construction of a unifying heatmap including suitable legends corresponding to section of origin, tissue type and clone membership
+4. Deduction of a phylogenetic tree reprentative of the clones demonstrated in step 2 and 3
+5. Visualisation of clones in a spatial summary of data
 
 For illustration, we have applied SPACEmapX to 10 patients including both prostate and lymph node tissue. Each patients had approximately 10 sections (11mm or 6.5mmsq), totallying 2million transcriptomical data points (spots). Of note, inferCNV is limited to approximately 40,000 data points for plotting, so we demonstrate how to combine 100,000+ spots from a single patient by random selection of spots from each "clone" to facitate inclusion into a "global heatmap" prior to generation of phylogenetic trees and spatial data visulatisation.
 
