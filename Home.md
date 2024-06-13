@@ -60,6 +60,8 @@ based on CNV status, set clone name a-z and X 1 2 3 etc for metastasis clones.
 
 using the clone CSV file and load into loupe browser to make global clone map for illustration. 
 
+![image](https://github.com/yintz/SPACEmapX/blob/main/Figures/workflow.png.png)
+
 ## Patient samples
 ![image](https://github.com/yintz/SPACEmapX/blob/main/Figures/results.png)
 
