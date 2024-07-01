@@ -224,10 +224,9 @@ nodelabels(text=1:clustering_phylo$Nnode,node=1:clustering_phylo$Nnode+Ntip(clus
 dev.off()
 ```
 
+after select several twig numbers. put these numbers separated by comma into below functions.
 ```r
-TwigID<-3
-ShowTwig(TrigID)
-
+ShowTwigSpotsList(3,5,50,100,2002...etc)
 ```
 
 
