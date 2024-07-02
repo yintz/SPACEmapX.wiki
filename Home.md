@@ -70,6 +70,11 @@ using the clone CSV file and load into loupe browser to make global clone map fo
 
 ## Reference selection
 inferCNV analysis needs a Reference zone examine the cancer part to find out the copy number variation. 
+Run all samples without Ref to select the quietest area. 
+
+for example, in A2 section, the results is like this.
+![image](https://github.com/yintz/SPACEmapX/blob/main/Figures/infercnvGroupWardD15.png)
+select all quietest in all section and merge all quietest twig into one CSV file and run CNV analysis again. 
 
 
 
