@@ -230,7 +230,8 @@ ShowTwigSpotsList(3,5,50,100,2002...etc)
 ```
 
 
-save all cancer clone twigs into csv file. and load it back to CNV plot.
+Save all cancer clone twigs into csv file. and load it back to CNV plot.
+Based on similarity, give clone name in order in CSV file and plot in groups manner. 
 
 ```r
 Ref_infCNV <- infercnv::CreateInfercnvObject(raw_counts_matrix="countMatrix.tsv", 
