@@ -230,12 +230,33 @@ ShowTwigSpotsList(3,5,50,100,2002...etc)
 ```
 
 
+save all cancer clone twigs into csv file. and load it back to CNV plot.
 
+```r
+Ref_infCNV <- infercnv::CreateInfercnvObject(raw_counts_matrix="countMatrix.tsv", 
+                                             gene_order_file="./siCNV_GeneOrderFile.tsv",
+                                             annotations_file="./Annotations.tsv",
+                                             delim="\t",
+                                             ref_group_names= NULL,
+                                             chr_exclude = c("ChrM"))
 
+Ref_infCNVNoGroup = infercnv::run(Ref_infCNVNoGroup,
+                                  cutoff=0.1,
+                                  out_dir="./Clone", 
+                                  num_threads = 10,
+                                  denoise=T,
+                                  output_format = "png",
+                                  hclust_method='ward.D2',
+                                  cluster_by_groups=G,
+                                  analysis_mode = "samples",
+                                  tumor_subcluster_partition_method = "qnorm",
+                                  HMM=F)
 
+```
+This creates the final plot of SPACEmapX results
 
-
-
+## Results Demo
+![image](https://github.com/yintz/SPACEmapX/blob/main/Figures/P15.preliminary.png)
 
 
 
