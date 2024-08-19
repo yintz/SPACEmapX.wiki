@@ -39,26 +39,35 @@ for multiple samples analysis, it needs a csv file build by users to have these 
 ](https://github.com/yintz/SPACEmapX/blob/e6ac25ed7703291154ab63e4ce0d3cd9a9ec149a/R/DataDemo.png)
 Save this File as "SpatialDataTable.csv"
 
-# Working Flow
-summaries all data needed.
+# Work-Flow
+1. Preparation of data
+* Construct matrix of all tissue sections to be analysed
+* Include: filename; filesource; section name (e.g. A1, A2, A3, P1, etc); tissue type (e.g. prostate or lymph node)
 
-run each individual section without Reference.
+2. Reference set selection
+* run each individual section without Reference.
+* fun "twig ID" function for section-specific heatmap
+* select the quietest twig for each section.
+* merge all quietest twig together and rerun it without reference.
+* selected the quietest twig from the result as patient Specific Ref for all. 
 
-select the quietest twig for each section.
+3. Section-specific clone selection
+* run each section using referene set from 2) [check below:pathological interested spots/cluster based spots]
+* identify each region with common iCNV features and annotate to candidate clone.
+* run "twig ID" function for global clone heatmap
+* select different clone using twig number.
 
-merge all quietest twig together and rerun it without reference.
+[[N.B. need step to explain how to select a random 100 and 10% of remainder to ensure <40,000 spots]]
 
-selected the quietest twig from the result as patient Specific Ref for all. 
+4. Global clone selection
+* combine all clone to plot a global clone heat map.
+* identify each region of common iCNV features and assign to candidate clone 
+(naming convention: primary clone name = a-z; metastatic clone name = X1, X2, X3 etc)
+* re-run iCNV heatmap with clone order forced according to assigned clone names
 
-run each section (check below:pathological interested spots/cluster based spots) again with this reference and select different clone using twig number.
-
-select each clone, combined all clone to plot the global clone heat map.
-
-re-arrange all the clones in order and merge the same clones
-
-based on CNV status, set clone name a-z and X 1 2 3 etc for metastasis clones.
-
-using the clone CSV file and load into loupe browser to make global clone map for illustration. 
+5. Create spatial visualisations
+* Use iCNV .csv file to import to Loupe Browser
+* Create spatial visualisation of global clone map for figure generation. 
 
 ![image](https://github.com/yintz/SPACEmapX/blob/main/Figures/workflow.png)
 
