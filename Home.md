@@ -56,10 +56,11 @@ Preparation of data
 * identify each region with common iCNV features and annotate to candidate clone.
 * run "twig ID" function for global clone heatmap
 * select different clone using twig number.
-Key requirements to consider a region a 'clone'
-* * Same copy number features (part manual visualisation; part dendogram)
-* * Located in the same place on Loupe Browser
-* * Ten or more spots in that location
+
+N.B. Key requirements to consider a region a 'clone'
+    * Same copy number features (part manual visualisation; part dendogram)
+    * Located in the same place on Loupe Browser
+    * Ten or more spots in that location
 
 [[N.B. need step to explain how to select a random 100 and 10% of remainder to ensure <40,000 spots]]
 
