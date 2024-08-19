@@ -40,34 +40,42 @@ for multiple samples analysis, it needs a csv file build by users to have these 
 Save this File as "SpatialDataTable.csv"
 
 # Work-Flow
-1. Preparation of data
+Preparation of data
 * Construct matrix of all tissue sections to be analysed
 * Include: filename; filesource; section name (e.g. A1, A2, A3, P1, etc); tissue type (e.g. prostate or lymph node)
 
-2. Reference set selection
+1. Reference set selection
 * run each individual section without Reference.
 * fun "twig ID" function for section-specific heatmap
 * select the quietest twig for each section.
 * merge all quietest twig together and rerun it without reference.
 * selected the quietest twig from the result as patient Specific Ref for all. 
 
-3. Section-specific clone selection
-* run each section using referene set from 2) [check below:pathological interested spots/cluster based spots]
+2. Section-specific clone selection
+* run each section using reference set from 1) [check below:pathological interested spots/cluster based spots]
 * identify each region with common iCNV features and annotate to candidate clone.
 * run "twig ID" function for global clone heatmap
 * select different clone using twig number.
+Key requirements to consider a region a 'clone'
+* * Same copy number features (part manual visualisation; part dendogram)
+* * Located in the same place on Loupe Browser
+* * Ten or more spots in that location
 
 [[N.B. need step to explain how to select a random 100 and 10% of remainder to ensure <40,000 spots]]
 
-4. Global clone selection
+3. Global clone selection
 * combine all clone to plot a global clone heat map.
 * identify each region of common iCNV features and assign to candidate clone 
 (naming convention: primary clone name = a-z; metastatic clone name = X1, X2, X3 etc)
 * re-run iCNV heatmap with clone order forced according to assigned clone names
 
+4. Generate phylogenetic tree
+[[Need to add details]]
+
 5. Create spatial visualisations
 * Use iCNV .csv file to import to Loupe Browser
 * Create spatial visualisation of global clone map for figure generation. 
+[[Need to add Figure-ready illustrations for each of 3,4,5 above]]
 
 ![image](https://github.com/yintz/SPACEmapX/blob/main/Figures/workflow.png)
 
