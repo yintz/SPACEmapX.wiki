@@ -82,6 +82,8 @@ N.B. Key requirements to consider a region a 'clone'
 
 ![image](https://github.com/yintz/SPACEmapX/blob/main/Figures/workflow.png)
 
+[[Need to add better figure - lined up correctly, remove typos, correct flow diagram elements etc]]
+
 ## Patient samples
 ![image](https://github.com/yintz/SPACEmapX/blob/main/Figures/results.png)
 
