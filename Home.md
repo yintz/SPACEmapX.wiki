@@ -58,9 +58,9 @@ Preparation of data
 * select different clone using twig number.
 
 N.B. Key requirements to consider a region a 'clone'
-> Same copy number features (part manual visualisation; part dendogram)
-> Located in the same place on Loupe Browser
-> Ten or more spots in that location
+> * Same copy number features (part manual visualisation; part dendogram)
+> * Located in the same place on Loupe Browser
+> * Ten or more spots in that location
 
 [[N.B. need step to explain how to select a random 100 and 10% of remainder to ensure <40,000 spots]]
 
@@ -71,11 +71,13 @@ N.B. Key requirements to consider a region a 'clone'
 * re-run iCNV heatmap with clone order forced according to assigned clone names
 
 4. Generate phylogenetic tree
+
 [[Need to add details]]
 
 5. Create spatial visualisations
 * Use iCNV .csv file to import to Loupe Browser
 * Create spatial visualisation of global clone map for figure generation. 
+
 [[Need to add Figure-ready illustrations for each of 3,4,5 above]]
 
 ![image](https://github.com/yintz/SPACEmapX/blob/main/Figures/workflow.png)
