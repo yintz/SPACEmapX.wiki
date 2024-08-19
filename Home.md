@@ -151,17 +151,19 @@ devtools::install_github("broadinstitute/infercnv@RELEASE_3_16")
 ``` r
 setwd("./Pt2")
 
-[[Need to explain this better]]
+
 ``` 
+[[Need to explain this better]]
 
 Reads the expression matrix into R
 if you have CSV file created as above.
 ```r
 dateable<-read.csv("SpatialDataTable.csv")
 
-[[need to explain the composition and construction of this csv file; and if not using then how to proceed to next step without this]]
 
 ```
+[[need to explain the composition and construction of this csv file; and if not using then how to proceed to next step without this]]
+
 
 
 If you didn't create a CSV file, you can use this to load the data
