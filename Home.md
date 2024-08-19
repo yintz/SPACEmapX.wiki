@@ -150,12 +150,16 @@ devtools::install_github("broadinstitute/infercnv@RELEASE_3_16")
 
 ``` r
 setwd("./Pt2")
+
+[[Need to explain this better]]
 ``` 
 
 Reads the expression matrix into R
 if you have CSV file created as above.
 ```r
 dateable<-read.csv("SpatialDataTable.csv")
+
+[[need to explain the composition and construction of this csv file; and if not using then how to proceed to next step without this]]
 
 ```
 
@@ -188,7 +192,7 @@ LCI1_Histology <- ImportHistologicalAnnotations("LCI1", "./LCI1/LCI1.csv")
 LII1_Histology <- ImportHistologicalAnnotations("LII1", "./LII1/LII1.csv")
 ``` 
 
-
+[[Need to explain where the ImportCountData function comes from to address error messages]]
 
 ```r
 A1_Joined_Counts <- MergingCountAndAnnotationData("A1",A1_Histology, A1_ENSBMLID_Counts)
