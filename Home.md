@@ -168,6 +168,7 @@ dateable<-read.csv("SpatialDataTable.csv")
 
 If you didn't create a CSV file, you can use this to load the data
 ```r
+# importCountData() is a function in SPACEmapX to load gene expression matrix from h5 file and create a column with prefix like A1, A2 A3, et al, to different the where the gene expression belongs to. 
 A1_ENSBMLID_Counts<-ImportCountData("A1", "./A1/filtered_feature_bc_matrix.h5")
 A2_ENSBMLID_Counts<-ImportCountData("A2", "./A2/filtered_feature_bc_matrix.h5")
 A3_ENSBMLID_Counts<-ImportCountData("A3", "./A3/filtered_feature_bc_matrix.h5")
@@ -193,8 +194,6 @@ P4_Histology <- ImportHistologicalAnnotations("P4", "./P4/P4.csv")
 LCI1_Histology <- ImportHistologicalAnnotations("LCI1", "./LCI1/LCI1.csv")
 LII1_Histology <- ImportHistologicalAnnotations("LII1", "./LII1/LII1.csv")
 ``` 
-
-[[Need to explain where the ImportCountData function comes from to address error messages]]
 
 ```r
 A1_Joined_Counts <- MergingCountAndAnnotationData("A1",A1_Histology, A1_ENSBMLID_Counts)
