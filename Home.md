@@ -62,10 +62,6 @@ N.B. Key requirements to consider a region a 'clone'
 > * Located in the same place on Loupe Browser
 > * Ten or more spots in that location
 
-
-
-[[N.B. need step to explain how to select a random 100 and 10% of remainder to ensure <40,000 spots]]
-
 3. Global clone selection
 * SpaceMapX is used to analyze multiple sections of 10x ST slides. The overall number of spots can be very large clones, making it challenging in terms of memory limitation and computation time. Some organisation-controlled workstations do not allow researchers to install DisplayX to remotely display images, and due to Linux package limitations (such as with the Cairo package(only work with less than 40K spots on PNG output). It's important to find ways to reduce the time and spots size needed to combine all clones and generate a global clone heat map. For large clones with more than 100 spots, we randomly select (**R** function **CloneList <- sample_n(CloneList, 100 + ceiling(total_rows * 0.1))** ) 100 spots and 10% of the total clone spots to represent the clone size differences in default setting.
 
