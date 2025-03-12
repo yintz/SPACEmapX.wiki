@@ -180,43 +180,37 @@ dateable<-read.csv("SpatialDataTable.csv")
 If you didn't create a CSV file, you can use this to load the data
 ```r
 # importCountData() is a function in SPACEmapX to load gene expression matrix from h5 file and create a column with prefix like A1, A2 A3, et al, to different the where the gene expression belongs to. 
-A1_ENSBMLID_Counts<-ImportCountData("A1", "./A1/filtered_feature_bc_matrix.h5")
-A2_ENSBMLID_Counts<-ImportCountData("A2", "./A2/filtered_feature_bc_matrix.h5")
-A3_ENSBMLID_Counts<-ImportCountData("A3", "./A3/filtered_feature_bc_matrix.h5")
-A4_ENSBMLID_Counts<-ImportCountData("A4", "./A4/filtered_feature_bc_matrix.h5")
-A5_ENSBMLID_Counts<-ImportCountData("A5", "./A5/filtered_feature_bc_matrix.h5")
-P1_ENSBMLID_Counts<-ImportCountData("P1", "./P1/filtered_feature_bc_matrix.h5")
-P2_ENSBMLID_Counts<-ImportCountData("P2", "./P2/filtered_feature_bc_matrix.h5")
-P3_ENSBMLID_Counts<-ImportCountData("P3", "./P3/filtered_feature_bc_matrix.h5")
-P4_ENSBMLID_Counts<-ImportCountData("P4", "./P4/filtered_feature_bc_matrix.h5")
-LCI1_ENSBMLID_Counts<-ImportCountData("LCI1", "./LCI1/filtered_feature_bc_matrix.h5")
-LII1_ENSBMLID_Counts<-ImportCountData("LII1", "./LII1/filtered_feature_bc_matrix.h5")
+
+# establish source data to analysis (example below from wiki)
+infotable<-loadSTinfo("/Users/wyin/Desktop/data/kk.csv")
+# above not necessary if use read.csv
+
+#
+loadSTdata(infotable)
+
+histologylist<-rbind(A2_histology,P4_histology,LII1_histology)
+histology_df <- as.data.frame(table(histologylist$Histology))
+colnames(histology_df) <- c("Histology_Type", "Count")
+print(histology_df)
 
 
-A1_Histology <- ImportHistologicalAnnotations("A1", "./A1/A1.csv")
+keep_types <- c("Benign","Cancer","Cancer 3+4")
+histologylist <- histologylist[histologylist$Histology %in% keep_types, ]
+
+A2_joined_Counts<-MergingCountAndAnnotationData("A2",histologylist,A2_matrix)
+P4_joined_Counts<-MergingCountAndAnnotationData("P4",histologylist,P4_matrix)
+LII1_joined_Counts<-MergingCountAndAnnotationData("LII1",histologylist,LII1_matrix)
+
+
+
 A2_Histology <- ImportHistologicalAnnotations("A2", "./A2/A2.csv")
-A3_Histology <- ImportHistologicalAnnotations("A3", "./A3/A3.csv")
-A4_Histology <- ImportHistologicalAnnotations("A4", "./A4/A4.csv")
-A5_Histology <- ImportHistologicalAnnotations("A5", "./A5/A5.csv")
-P1_Histology <- ImportHistologicalAnnotations("P1", "./P1/P1.csv")
-P2_Histology <- ImportHistologicalAnnotations("P2", "./P2/P2.csv")
-P3_Histology <- ImportHistologicalAnnotations("P3", "./P3/P3.csv")
 P4_Histology <- ImportHistologicalAnnotations("P4", "./P4/P4.csv")
-LCI1_Histology <- ImportHistologicalAnnotations("LCI1", "./LCI1/LCI1.csv")
 LII1_Histology <- ImportHistologicalAnnotations("LII1", "./LII1/LII1.csv")
 ``` 
 
 ```r
-A1_Joined_Counts <- MergingCountAndAnnotationData("A1",A1_Histology, A1_ENSBMLID_Counts)
 A2_Joined_Counts <- MergingCountAndAnnotationData("A2",A2_Histology, A2_ENSBMLID_Counts)
-A3_Joined_Counts <- MergingCountAndAnnotationData("A3",A3_Histology, A3_ENSBMLID_Counts)
-A4_Joined_Counts <- MergingCountAndAnnotationData("A4",A4_Histology, A4_ENSBMLID_Counts)
-A5_Joined_Counts <- MergingCountAndAnnotationData("A5",A5_Histology, A5_ENSBMLID_Counts)
-P1_Joined_Counts <- MergingCountAndAnnotationData("P1",P1_Histology, P1_ENSBMLID_Counts)
-P2_Joined_Counts <- MergingCountAndAnnotationData("P2",P2_Histology, P2_ENSBMLID_Counts)
-P3_Joined_Counts <- MergingCountAndAnnotationData("P3",P3_Histology, P3_ENSBMLID_Counts)
 P4_Joined_Counts <- MergingCountAndAnnotationData("P4",P4_Histology, P4_ENSBMLID_Counts)
-LCI1_Joined_Counts <- MergingCountAndAnnotationData("LCI1",LCI1_Histology, LCI1_ENSBMLID_Counts)
 LII1_Joined_Counts <- MergingCountAndAnnotationData("LII1",LII1_Histology, LII1_ENSBMLID_Counts)
 
 
