@@ -32,11 +32,14 @@ workstation(either Windows/linux based)
 for multiple samples analysis, it needs a csv file build by users to have these information as input.
 ![](man/DataDemo.png)
 ![](https://github.com/yintz/SPACEmapX/tree/3aa863eb1cc5eb2c51a320bec94889f7e506eca9/man)
-![](R/DataDemo.png)
-![Alt text of the image](https://github.com/yintz/SPACEmapX/blob/e6ac25ed7703291154ab63e4ce0d3cd9a9ec149a/R/DataDemo.png)
+![](R/dataset.png)
+![Alt text of the image](https://github.com/yintz/SPACEmapX/blob/aade49968c3acd8105eb3e1ad01468de1d30101b/Figures/dataset.png)
+
+
+
 
 [
-](https://github.com/yintz/SPACEmapX/blob/e6ac25ed7703291154ab63e4ce0d3cd9a9ec149a/R/DataDemo.png)
+](https://github.com/yintz/SPACEmapX/blob/aade49968c3acd8105eb3e1ad01468de1d30101b/Figures/dataset.png)
 Save this File as "SpatialDataTable.csv"
 
 # Work-Flow
