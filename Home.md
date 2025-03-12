@@ -56,8 +56,7 @@ Preparation of data
 
 ![Pt15 Patient Ref location on Pt15 A2](https://github.com/yintz/SPACEmapX/blob/fb1578dc52f8bd97b491c34ec92031f0d9ce74d3/Figures/Pt15A2Ref.png)
 
-
-
+The black spots are the Ref, we selected from Pt15 patient.
 
 
 2. Section-specific clone selection
@@ -81,11 +80,14 @@ N.B. Key requirements to consider a region a 'clone'
 
 4. Generate phylogenetic tree
 
-[[Need to add details]]
+The SPACEmapX generates a phylogenetic file SPACEmapX.preliminary.observations_dendrogram.txt
+ to further clone selection and refine.
 
 5. Create spatial visualisations
 * Use iCNV .csv file to import to Loupe Browser
 * Create spatial visualisation of global clone map for figure generation. 
+
+
 
 [[Need to add Figure-ready illustrations for each of 3,4,5 above]]
 
