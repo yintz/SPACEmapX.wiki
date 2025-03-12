@@ -182,7 +182,7 @@ If you didn't create a CSV file, you can use this to load the data
 # importCountData() is a function in SPACEmapX to load gene expression matrix from h5 file and create a column with prefix like A1, A2 A3, et al, to different the where the gene expression belongs to. 
 
 # establish source data to analysis (example below from wiki)
-infotable<-loadSTinfo("/Users/wyin/Desktop/data/kk.csv")
+infotable<-loadSTinfo("/data/SpatialDataTable.csv")
 # above not necessary if use read.csv
 
 #
