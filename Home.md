@@ -54,6 +54,12 @@ Preparation of data
 * merge all quietest twig together and rerun it without reference.
 * selected the quietest twig from the result as patient Specific Ref for all. 
 
+![Pt15 Patient Ref location on Pt15 A2](https://github.com/yintz/SPACEmapX/blob/fb1578dc52f8bd97b491c34ec92031f0d9ce74d3/Figures/Pt15A2Ref.png)
+
+
+
+
+
 2. Section-specific clone selection
 * run each section using reference set from 1) [check below:pathological interested spots/cluster based spots]
 * identify each region with common iCNV features and annotate to candidate clone.
