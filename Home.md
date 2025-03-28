@@ -43,6 +43,9 @@ for multiple samples analysis, it needs a csv file build by users to have these 
 Save this File as "SpatialDataTable.csv"
 
 # Work-Flow
+
+[
+](https://github.com/yintz/SPACEmapX/blob/680d3dc266e179ccac8708c14eb79a078ec91afc/Figures/workflowdemo.png)
 Preparation of data
 * Construct matrix of all tissue sections to be analysed
 * Include: filename; filesource; section name (e.g. A1, A2, A3, P1, etc); tissue type (e.g. prostate or lymph node)
@@ -53,10 +56,6 @@ Preparation of data
 * select the quietest twig for each section.
 * merge all quietest twig together and rerun it without reference.
 * selected the quietest twig from the result as patient Specific Ref for all. 
-
-![Pt15 Patient Ref location on Pt15 A2](https://github.com/yintz/SPACEmapX/blob/fb1578dc52f8bd97b491c34ec92031f0d9ce74d3/Figures/Pt15A2Ref.png)
-
-The black spots are the Ref, we selected from Pt15 patient.
 
 
 2. Section-specific clone selection
