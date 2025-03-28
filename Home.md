@@ -44,8 +44,8 @@ Save this File as "SpatialDataTable.csv"
 
 # Work-Flow
 
-[
-](https://github.com/yintz/SPACEmapX/blob/680d3dc266e179ccac8708c14eb79a078ec91afc/Figures/workflowdemo.png)
+![workflow1](https://github.com/yintz/SPACEmapX/blob/8f1640d5258b0439b583e7658aba1c6aa80ce79b/Figures/workflowdemo.png)
+
 Preparation of data
 * Construct matrix of all tissue sections to be analysed
 * Include: filename; filesource; section name (e.g. A1, A2, A3, P1, etc); tissue type (e.g. prostate or lymph node)
