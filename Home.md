@@ -394,7 +394,7 @@ set each csv file a clone name like clone0 for same as Ref, cloneA, cloneB, for 
 load it back to Rstudio.
 
 
-
+```
 AllEpitheliumEnriched <- rbind(cloneA,CloneB,CloneX)
 MergeAllAnnotation<-rbind(AllEpitheliumEnriche,selected_benign)
 
@@ -426,7 +426,7 @@ Ref_SpaceMapXGroup = SpaceMapX::run(Ref_SpaceMapX,
                                   tumor_subcluster_partition_method = "qnorm",
                                   HMM=F)
 
-
+```r
 # this is the final SPACEmapX results.
 
 ## Results Demo
