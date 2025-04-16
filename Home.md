@@ -161,6 +161,16 @@ infotable<-loadSTinfo("/data/SpatialDataTable.csv")
 loadSTdata(infotable)
 
 
+
+histologylist<-rbind(A2_histology,P4_histology,LII1_histology)
+histology_df <- as.data.frame(table(histologylist$Histology))
+colnames(histology_df) <- c("Histology_Type", "Count")
+print(histology_df)
+
+keep_types <- c("Benign","Cancer","Cancer 3+4")
+histologylist <- histologylist[histologylist$Histology %in% keep_types, ]
+
+
 A2_Joined_Counts <- MergingCountAndAnnotationData("A2",A2_Histology, A2_ENSBMLID_Counts)
 P4_Joined_Counts <- MergingCountAndAnnotationData("P4",P4_Histology, P4_ENSBMLID_Counts)
 LII1_Joined_Counts <- MergingCountAndAnnotationData("LII1",LII1_Histology, LII1_ENSBMLID_Counts)
@@ -204,11 +214,13 @@ plot(clustering_phylo,show.tip.label = FALSE)
 nodelabels(text=1:clustering_phylo$Nnode,node=1:clustering_phylo$Nnode+Ntip(clustering_phylo))
 dev.off()
 
+
+for example the quiet twig is 539
 ```
-# for example the quiet twig is 539
 ShowTwigSpotsList(539)
-# this function will generate a csv file with spots barcode.
 ```r
+this function will generate a csv file with spots barcode.
+
 
 
 Counts_joined <- P4_Joined_Counts %>% replace(., is.na(.), 0)
@@ -250,11 +262,11 @@ plot(clustering_phylo,show.tip.label = FALSE)
 nodelabels(text=1:clustering_phylo$Nnode,node=1:clustering_phylo$Nnode+Ntip(clustering_phylo))
 dev.off()
 
+for example the quiet twig is 324
 ```
-# for example the quiet twig is 324
 ShowTwigSpotsList(324)
-# this function will generate a csv file with spots barcode.
 ```r
+this function will generate a csv file with spots barcode.
 
 Now we have two quiet Ref. we need to merge them together to make the quietest ref as final ref.
 
@@ -304,13 +316,13 @@ plot(clustering_phylo,show.tip.label = FALSE)
 nodelabels(text=1:clustering_phylo$Nnode,node=1:clustering_phylo$Nnode+Ntip(clustering_phylo))
 dev.off()
 
+for example the quiet twig is 5543
 ```
-# for example the quiet twig is 5543
 ShowTwigSpotsList(5543)
-# this function will generate a csv file with spots barcode, save this csv file / files  and load it back to Rstudio
 ```r
+this function will generate a csv file with spots barcode, save this csv file / files  and load it back to Rstudio
 
-This is how the Reference created.
+# This is how the Reference created.
 
 
 load Ref csv files into Rstudo. for example, the reference is only on A2 as A2Ref.csv
@@ -371,13 +383,14 @@ plot(clustering_phylo,show.tip.label = FALSE)
 nodelabels(text=1:clustering_phylo$Nnode,node=1:clustering_phylo$Nnode+Ntip(clustering_phylo))
 dev.off()
 
-```
-# separate twigs using CNV pattern. for example, it can be separated as 112, 444, 677. 3 twigs in total.
-ShowTwigSpotsList(112, 444, 677)
-# this function will generate a csv file with spots barcode, save this csv file as Ref.csv and load it back to Rstudio
-```r
 
-# set each csv file a clone name like clone0 for same as Ref, cloneA, cloneB, for more and more CNV patten changes, CloneX is the clone shown on both lymph nodes and also tissue. if there are more Clone on both tissues. name it as CloneX1, CloneX2, CloneX3.
+separate twigs using CNV pattern. for example, it can be separated as 112, 444, 677. 3 twigs in total.
+```
+ShowTwigSpotsList(112, 444, 677)
+```r
+this function will generate a csv file with spots barcode, save this csv file as Ref.csv and load it back to Rstudio
+
+set each csv file a clone name like clone0 for same as Ref, cloneA, cloneB, for more and more CNV patten changes, CloneX is the clone shown on both lymph nodes and also tissue. if there are more Clone on both tissues. name it as CloneX1, CloneX2, CloneX3.
 load it back to Rstudio.
 
 
@@ -414,129 +427,10 @@ Ref_SpaceMapXGroup = SpaceMapX::run(Ref_SpaceMapX,
                                   HMM=F)
 
 
-# this is the final results.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# 
-histologylist<-rbind(A2_histology,P4_histology,LII1_histology)
-histology_df <- as.data.frame(table(histologylist$Histology))
-colnames(histology_df) <- c("Histology_Type", "Count")
-print(histology_df)
-
-keep_types <- c("Benign","Cancer","Cancer 3+4")
-histologylist <- histologylist[histologylist$Histology %in% keep_types, ]
-
-A2_Histology <- ImportHistologicalAnnotations("A2", "./A2/A2.csv")
-P4_Histology <- ImportHistologicalAnnotations("P4", "./P4/P4.csv")
-LII1_Histology <- ImportHistologicalAnnotations("LII1", "./LII1/LII1.csv")
-``` 
-
-```r
-A2_Joined_Counts <- MergingCountAndAnnotationData("A2",A2_Histology, A2_ENSBMLID_Counts)
-P4_Joined_Counts <- MergingCountAndAnnotationData("P4",P4_Histology, P4_ENSBMLID_Counts)
-LII1_Joined_Counts <- MergingCountAndAnnotationData("LII1",LII1_Histology, LII1_ENSBMLID_Counts)
-
-
-Counts_joined <- A1_Joined_Counts %>% replace(., is.na(.), 0)
-Counts_joined <- Counts_joined %>% column_to_rownames(., var = "Genes")
-write.table(Counts_joined, "countMatrix.tsv", sep = "\t")
-MergeAllAnnotation<-A1_Joined_Counts
-MergedAll_Final <- FinalAnnotations(MergeAllAnnotation, Counts_joined)
-write.table(MergedAll_Final, "Annotations.tsv", 
-            sep = "\t",
-            quote = FALSE, 
-            col.names = FALSE, 
-            row.names = FALSE)
-
-
-Ref_SpaceMapX <- SpaceMapX::CreateSpaceMapXObject(raw_counts_matrix="countMatrix.tsv", 
-                                             gene_order_file="./siCNV_GeneOrderFile.tsv",
-                                             annotations_file="./Annotations.tsv",
-                                             delim="\t",
-                                             ref_group_names= NULL,
-                                             chr_exclude = c("ChrM"))
-
-Ref_SpaceMapXNoGroup = SpaceMapX::run(Ref_SpaceMapX,
-                                  cutoff=0.1,
-                                  out_dir="./Clone", 
-                                  num_threads = 10,
-                                  denoise=T,
-                                  output_format = "png",
-                                  hclust_method='ward.D2',
-                                  cluster_by_groups=F,
-                                  analysis_mode = "samples",
-                                  tumor_subcluster_partition_method = "qnorm",
-                                  HMM=F)
-
-```
-
-```r
-clustering <- read.dendrogram(file="./Clone/infercnv.preliminary.observations_dendrogram.txt")
-clustering_phylo <- as.phylo(clustering)
-my.subtrees = subtrees(clustering_phylo)  # subtrees() to subset
-png("clustering_phylo.png",width=10000,height=10500, res = 300)
-plot(clustering_phylo,show.tip.label = FALSE)
-nodelabels(text=1:clustering_phylo$Nnode,node=1:clustering_phylo$Nnode+Ntip(clustering_phylo))
-dev.off()
-```
-
-after select several twig numbers. put these numbers separated by comma into below functions.
-```r
-ShowTwigSpotsList(3,5,50,100,2002...etc)
-```
-
-
-Save all cancer clone twigs into csv file. and load it back to CNV plot.
-Based on similarity, give clone name in order in CSV file and plot in groups manner. 
-
-```r
-Ref_infCNV <- infercnv::CreateInfercnvObject(raw_counts_matrix="countMatrix.tsv", 
-                                             gene_order_file="./siCNV_GeneOrderFile.tsv",
-                                             annotations_file="./Annotations.tsv",
-                                             delim="\t",
-                                             ref_group_names= NULL,
-                                             chr_exclude = c("ChrM"))
-
-Ref_infCNVNoGroup = infercnv::run(Ref_infCNVNoGroup,
-                                  cutoff=0.1,
-                                  out_dir="./Clone", 
-                                  num_threads = 10,
-                                  denoise=T,
-                                  output_format = "png",
-                                  hclust_method='ward.D2',
-                                  cluster_by_groups=G,
-                                  analysis_mode = "samples",
-                                  tumor_subcluster_partition_method = "qnorm",
-                                  HMM=F)
-
-```
-This creates the final plot of SPACEmapX results
+# this is the final SPACEmapX results.
 
 ## Results Demo
 ![image](https://github.com/yintz/SPACEmapX/blob/main/Figures/P15.preliminary.png)
-
-
-
-
-
-
-
-
 
 
 # Citation
