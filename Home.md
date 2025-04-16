@@ -94,16 +94,8 @@ The SPACEmapX generates a phylogenetic file SPACEmapX.preliminary.observations_d
 * Create spatial visualisation of global clone map for figure generation. 
 
 
-![image](https://github.com/yintz/SPACEmapX/blob/main/Figures/workflow.png)
-
-[[Need to add better figure - lined up correctly, remove typos, correct flow diagram elements etc]]
-
 ## Patient samples
 ![image](https://github.com/yintz/SPACEmapX/blob/main/Figures/results.png)
-
-## Results Demo
-![image](https://github.com/yintz/SPACEmapX/blob/main/Figures/P15.preliminary.png)
-
 
 
 ### Clusters spots based method
