@@ -27,6 +27,16 @@ Loupe browser,
 workstation(either Windows/linux based)  
 
 
+# Work-Flow
+![workflow1](https://github.com/yintz/SPACEmapX/blob/d934cbc53e177f392432acbbc54da0ea0bd2abea/Figures/graph.png)
+
+
+
+
+
+Preparation of data
+* Construct matrix of all tissue sections to be analysed
+* Include: filename; filesource; section name (e.g. A1, A2, A3, P1, etc); tissue type (e.g. prostate or lymph node)
 
 # Data requirement
 for multiple samples analysis, it needs a csv file build by users to have these information as input.
@@ -35,28 +45,24 @@ for multiple samples analysis, it needs a csv file build by users to have these 
 ![](R/dataset.png)
 ![Alt text of the image](https://github.com/yintz/SPACEmapX/blob/aade49968c3acd8105eb3e1ad01468de1d30101b/Figures/dataset.png)
 
-
-
-
 [
 ](https://github.com/yintz/SPACEmapX/blob/aade49968c3acd8105eb3e1ad01468de1d30101b/Figures/dataset.png)
 Save this File as "SpatialDataTable.csv"
 
-# Work-Flow
 
-![workflow1](https://github.com/yintz/SPACEmapX/blob/d934cbc53e177f392432acbbc54da0ea0bd2abea/Figures/graph.png)
+in Rstudio load SPACEmapX package
+use LoadSTinfo('named.csv') to load all collective expression matrixes and related info.
 
-
-Preparation of data
-* Construct matrix of all tissue sections to be analysed
-* Include: filename; filesource; section name (e.g. A1, A2, A3, P1, etc); tissue type (e.g. prostate or lymph node)
 
 1. Reference set selection
-* run each individual section without Reference.
-* fun "twig ID" function for section-specific heatmap
-* select the quietest twig for each section.
-* merge all quietest twig together and rerun it without reference.
-* selected the quietest twig from the result as patient Specific Ref for all. 
+in order to run copy number variation, we need select a pure clean reference on diploid status. we use Run() to 
+run all sections in original tissue.
+
+* using dendrogram to select the quietest twigs(the twig contains the least red/blue pattern across all chromosome on figure.
+save all the barcode list info. (this is the first round of quiet reference spots barcode lists)
+* recreate a csv files to contain all matrix expression with the barcode selected.
+use LoadSTinfo('named.csv') to load all data and merge all quite reference spots barcode together then use run() to generate a new heat map.
+* on this heat map, to select the quietest twig and save the new selected barcode list as final reference for this whole dataset.
 
 
 2. Section-specific clone selection
@@ -88,9 +94,6 @@ The SPACEmapX generates a phylogenetic file SPACEmapX.preliminary.observations_d
 * Create spatial visualisation of global clone map for figure generation. 
 
 
-
-[[Need to add Figure-ready illustrations for each of 3,4,5 above]]
-
 ![image](https://github.com/yintz/SPACEmapX/blob/main/Figures/workflow.png)
 
 [[Need to add better figure - lined up correctly, remove typos, correct flow diagram elements etc]]
@@ -100,14 +103,6 @@ The SPACEmapX generates a phylogenetic file SPACEmapX.preliminary.observations_d
 
 ## Results Demo
 ![image](https://github.com/yintz/SPACEmapX/blob/main/Figures/P15.preliminary.png)
-
-## Reference selection
-inferCNV analysis needs a Reference zone examine the cancer part to find out the copy number variation. 
-Run all samples without Ref to select the quietest area. 
-
-for example, in A2 section, the results is like this.
-![image](https://github.com/yintz/SPACEmapX/blob/main/Figures/infercnvGroupWardD15.png)
-select all quietest in all section and merge all quietest twig into one CSV file and run CNV analysis again. 
 
 
 
@@ -134,15 +129,14 @@ I use 8um H5 expression matrix(contain loupe browser file) as input file. based 
 # Script
 
 ``` r
+# load the required packages
 install.packages("remotes")
 remotes::install_github("yintz/SPACEmapX")
-
 library(devtools)
 library(ape)
 library(phylogram)
 library(tidyverse)
 library(preprocessCore)
-
 library(Seurat)
 library(ggplot2)
 library(patchwork)
@@ -152,7 +146,6 @@ library(devtools)
 library(ape)
 library(phylogram)
 library(tidyverse)
-
 library(hdf5r)
 library(Cairo)
 devtools::install_github("broadinstitute/infercnv@RELEASE_3_16")
@@ -160,48 +153,29 @@ devtools::install_github("broadinstitute/infercnv@RELEASE_3_16")
 ```
 
 ``` r
-setwd("./Pt2")
-
+# set working directory
+setwd("./Pt15")
 
 ``` 
-[[Need to explain this better]]
-
 Reads the expression matrix into R
 if you have CSV file created as above.
+
 ```r
-dateable<-read.csv("SpatialDataTable.csv")
 
-
-```
-[[need to explain the composition and construction of this csv file; and if not using then how to proceed to next step without this]]
-
-
-
-If you didn't create a CSV file, you can use this to load the data
-```r
-# importCountData() is a function in SPACEmapX to load gene expression matrix from h5 file and create a column with prefix like A1, A2 A3, et al, to different the where the gene expression belongs to. 
-
-# establish source data to analysis (example below from wiki)
+# load source data to analysis (example below from wiki)
 infotable<-loadSTinfo("/data/SpatialDataTable.csv")
-# above not necessary if use read.csv
 
-#
+# load all expression matrix and barcode lists
 loadSTdata(infotable)
 
+# 
 histologylist<-rbind(A2_histology,P4_histology,LII1_histology)
 histology_df <- as.data.frame(table(histologylist$Histology))
 colnames(histology_df) <- c("Histology_Type", "Count")
 print(histology_df)
 
-
 keep_types <- c("Benign","Cancer","Cancer 3+4")
 histologylist <- histologylist[histologylist$Histology %in% keep_types, ]
-
-A2_joined_Counts<-MergingCountAndAnnotationData("A2",histologylist,A2_matrix)
-P4_joined_Counts<-MergingCountAndAnnotationData("P4",histologylist,P4_matrix)
-LII1_joined_Counts<-MergingCountAndAnnotationData("LII1",histologylist,LII1_matrix)
-
-
 
 A2_Histology <- ImportHistologicalAnnotations("A2", "./A2/A2.csv")
 P4_Histology <- ImportHistologicalAnnotations("P4", "./P4/P4.csv")
@@ -212,7 +186,6 @@ LII1_Histology <- ImportHistologicalAnnotations("LII1", "./LII1/LII1.csv")
 A2_Joined_Counts <- MergingCountAndAnnotationData("A2",A2_Histology, A2_ENSBMLID_Counts)
 P4_Joined_Counts <- MergingCountAndAnnotationData("P4",P4_Histology, P4_ENSBMLID_Counts)
 LII1_Joined_Counts <- MergingCountAndAnnotationData("LII1",LII1_Histology, LII1_ENSBMLID_Counts)
-
 
 
 Counts_joined <- A1_Joined_Counts %>% replace(., is.na(.), 0)
@@ -227,14 +200,14 @@ write.table(MergedAll_Final, "Annotations.tsv",
             row.names = FALSE)
 
 
-Ref_infCNV <- infercnv::CreateInfercnvObject(raw_counts_matrix="countMatrix.tsv", 
+Ref_SpaceMapX <- SpaceMapX::CreateSpaceMapXObject(raw_counts_matrix="countMatrix.tsv", 
                                              gene_order_file="./siCNV_GeneOrderFile.tsv",
                                              annotations_file="./Annotations.tsv",
                                              delim="\t",
                                              ref_group_names= NULL,
                                              chr_exclude = c("ChrM"))
 
-Ref_infCNVNoGroup = infercnv::run(Ref_infCNVNoGroup,
+Ref_SpaceMapXNoGroup = SpaceMapX::run(Ref_SpaceMapX,
                                   cutoff=0.1,
                                   out_dir="./Clone", 
                                   num_threads = 10,
@@ -247,9 +220,6 @@ Ref_infCNVNoGroup = infercnv::run(Ref_infCNVNoGroup,
                                   HMM=F)
 
 ```
-
-
-
 
 ```r
 clustering <- read.dendrogram(file="./Clone/infercnv.preliminary.observations_dendrogram.txt")
