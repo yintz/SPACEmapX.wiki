@@ -432,7 +432,6 @@ Ref_SpaceMapXGroup = SpaceMapX::run(Ref_SpaceMapX,
 ## Results Demo
 ![image](https://github.com/yintz/SPACEmapX/blob/main/Figures/P15.preliminary.png)
 
-
 # Citation
 
 # Funding 
