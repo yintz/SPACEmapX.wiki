@@ -160,6 +160,278 @@ infotable<-loadSTinfo("/data/SpatialDataTable.csv")
 # load all expression matrix and barcode lists
 loadSTdata(infotable)
 
+
+A2_Joined_Counts <- MergingCountAndAnnotationData("A2",A2_Histology, A2_ENSBMLID_Counts)
+P4_Joined_Counts <- MergingCountAndAnnotationData("P4",P4_Histology, P4_ENSBMLID_Counts)
+LII1_Joined_Counts <- MergingCountAndAnnotationData("LII1",LII1_Histology, LII1_ENSBMLID_Counts)
+
+Counts_joined <- A1_Joined_Counts %>% replace(., is.na(.), 0)
+Counts_joined <- Counts_joined %>% column_to_rownames(., var = "Genes")
+write.table(Counts_joined, "countMatrix.tsv", sep = "\t")
+MergeAllAnnotation<-A1_Joined_Counts
+MergedAll_Final <- FinalAnnotations(MergeAllAnnotation, Counts_joined)
+write.table(MergedAll_Final, "Annotations.tsv", 
+            sep = "\t",
+            quote = FALSE, 
+            col.names = FALSE, 
+            row.names = FALSE)
+
+Ref_SpaceMapX <- SpaceMapX::CreateSpaceMapXObject(raw_counts_matrix="countMatrix.tsv", 
+                                             gene_order_file="./siCNV_GeneOrderFile.tsv",
+                                             annotations_file="./Annotations.tsv",
+                                             delim="\t",
+                                             ref_group_names= NULL,
+                                             chr_exclude = c("ChrM"))
+
+Ref_SpaceMapXNoGroup = SpaceMapX::run(Ref_SpaceMapX,
+                                  cutoff=0.1,
+                                  out_dir="./CloneA1", 
+                                  num_threads = 10,
+                                  denoise=T,
+                                  output_format = "png",
+                                  hclust_method='ward.D2',
+                                  cluster_by_groups=F,
+                                  analysis_mode = "samples",
+                                  tumor_subcluster_partition_method = "qnorm",
+                                  HMM=F)
+
+
+clustering <- read.dendrogram(file="./CloneA1/infercnv.preliminary.observations_dendrogram.txt")
+clustering_phylo <- as.phylo(clustering)
+my.subtrees = subtrees(clustering_phylo)  # subtrees() to subset
+png("clustering_phylo.png",width=10000,height=10500, res = 300)
+plot(clustering_phylo,show.tip.label = FALSE)
+nodelabels(text=1:clustering_phylo$Nnode,node=1:clustering_phylo$Nnode+Ntip(clustering_phylo))
+dev.off()
+
+```
+# for example the quiet twig is 539
+ShowTwigSpotsList(539)
+# this function will generate a csv file with spots barcode.
+```r
+
+
+Counts_joined <- P4_Joined_Counts %>% replace(., is.na(.), 0)
+Counts_joined <- Counts_joined %>% column_to_rownames(., var = "Genes")
+write.table(Counts_joined, "countMatrix.tsv", sep = "\t")
+MergeAllAnnotation<-P4_Joined_Counts
+MergedAll_Final <- FinalAnnotations(MergeAllAnnotation, Counts_joined)
+write.table(MergedAll_Final, "Annotations.tsv", 
+            sep = "\t",
+            quote = FALSE, 
+            col.names = FALSE, 
+            row.names = FALSE)
+
+Ref_SpaceMapX <- SpaceMapX::CreateSpaceMapXObject(raw_counts_matrix="countMatrix.tsv", 
+                                             gene_order_file="./siCNV_GeneOrderFile.tsv",
+                                             annotations_file="./Annotations.tsv",
+                                             delim="\t",
+                                             ref_group_names= NULL,
+                                             chr_exclude = c("ChrM"))
+
+Ref_SpaceMapXNoGroup = SpaceMapX::run(Ref_SpaceMapX,
+                                  cutoff=0.1,
+                                  out_dir="./CloneP4", 
+                                  num_threads = 10,
+                                  denoise=T,
+                                  output_format = "png",
+                                  hclust_method='ward.D2',
+                                  cluster_by_groups=F,
+                                  analysis_mode = "samples",
+                                  tumor_subcluster_partition_method = "qnorm",
+                                  HMM=F)
+
+
+clustering <- read.dendrogram(file="./CloneP4/infercnv.preliminary.observations_dendrogram.txt")
+clustering_phylo <- as.phylo(clustering)
+my.subtrees = subtrees(clustering_phylo)  # subtrees() to subset
+png("clustering_phylo.png",width=10000,height=10500, res = 300)
+plot(clustering_phylo,show.tip.label = FALSE)
+nodelabels(text=1:clustering_phylo$Nnode,node=1:clustering_phylo$Nnode+Ntip(clustering_phylo))
+dev.off()
+
+```
+# for example the quiet twig is 324
+ShowTwigSpotsList(324)
+# this function will generate a csv file with spots barcode.
+```r
+
+Now we have two quiet Ref. we need to merge them together to make the quietest ref as final ref.
+
+
+load A2_Ref and P4_Ref csv files into Rstudo.
+
+A2_Joined_Counts <- MergingCountAndAnnotationData("A2",A2_Ref, A2_ENSBMLID_Counts)
+P4_Joined_Counts <- MergingCountAndAnnotationData("P4",P4_Ref, P4_ENSBMLID_Counts)
+
+Counts_joined <- A2_Joined_Counts %>% P4_Joined_Counts
+Counts_joined <- Counts_joined %>% replace(., is.na(.), 0)
+Counts_joined <- Counts_joined %>% column_to_rownames(., var = "Genes")
+write.table(Counts_joined, "countMatrix.tsv", sep = "\t")
+MergeAllAnnotation<-rbind(A2_Ref,P4_Ref)
+MergedAll_Final <- FinalAnnotations(MergeAllAnnotation, Counts_joined)
+write.table(MergedAll_Final, "Annotations.tsv", 
+            sep = "\t",
+            quote = FALSE, 
+            col.names = FALSE, 
+            row.names = FALSE)
+
+Ref_SpaceMapX <- SpaceMapX::CreateSpaceMapXObject(raw_counts_matrix="countMatrix.tsv", 
+                                             gene_order_file="./siCNV_GeneOrderFile.tsv",
+                                             annotations_file="./Annotations.tsv",
+                                             delim="\t",
+                                             ref_group_names= NULL,
+                                             chr_exclude = c("ChrM"))
+
+Ref_SpaceMapXNoGroup = SpaceMapX::run(Ref_SpaceMapX,
+                                  cutoff=0.1,
+                                  out_dir="./CloneRef", 
+                                  num_threads = 10,
+                                  denoise=T,
+                                  output_format = "png",
+                                  hclust_method='ward.D2',
+                                  cluster_by_groups=F,
+                                  analysis_mode = "samples",
+                                  tumor_subcluster_partition_method = "qnorm",
+                                  HMM=F)
+
+
+clustering <- read.dendrogram(file="./CloneRef/infercnv.preliminary.observations_dendrogram.txt")
+clustering_phylo <- as.phylo(clustering)
+my.subtrees = subtrees(clustering_phylo)  # subtrees() to subset
+png("clustering_phylo.png",width=10000,height=10500, res = 300)
+plot(clustering_phylo,show.tip.label = FALSE)
+nodelabels(text=1:clustering_phylo$Nnode,node=1:clustering_phylo$Nnode+Ntip(clustering_phylo))
+dev.off()
+
+```
+# for example the quiet twig is 5543
+ShowTwigSpotsList(5543)
+# this function will generate a csv file with spots barcode, save this csv file / files  and load it back to Rstudio
+```r
+
+This is how the Reference created.
+
+
+load Ref csv files into Rstudo. for example, the reference is only on A2 as A2Ref.csv
+
+A2_Be_ENSBMLID_Counts <- ImportCountData("Be_A2", "./A2/filtered_feature_bc_matrix.h5")
+Be_A2_Histology <- ImportHistologicalAnnotations("Be_A2","/A2Ref.csv")
+Be_A2_Histology$Histology<-c("Pt15Ref")
+benign_A2_Joined_Counts <- MergingCountAndAnnotationData("Be_A2",Be_A2_Histology, A2_Be_ENSBMLID_Counts )
+selected_benign <- FinalAnnotations(Be_A2_Histology, benign_A2_Joined_Counts)
+
+A2_Joined_Counts <- MergingCountAndAnnotationData("A2",A2_histology, A2_ENSBMLID_Counts)
+P4_Joined_Counts <- MergingCountAndAnnotationData("P4",P4_histology, P4_ENSBMLID_Counts)
+LII1_Joined_Counts <- MergingCountAndAnnotationData("LII1",LII1_histology, LII1_ENSBMLID_Counts)
+
+AllEpitheliumEnriched <- rbind(A2_Histology,P4_Histology,LII1_Histology)
+             
+Counts_joined <- A2_Joined_Counts %>% P4_Joined_Counts
+Counts_joined <- Counts_joined %>% LII1_Joined_Counts
+Counts_joined <- Counts_joined %>% benign_A2_Joined_Counts
+Counts_joined <- Counts_joined %>% replace(., is.na(.), 0)
+Counts_joined <- Counts_joined %>% column_to_rownames(., var = "Genes")
+write.table(Counts_joined, "countMatrix.tsv", sep = "\t")
+MergeAllAnnotation<-rbind(AllEpitheliumEnriche,selected_benign)
+MergedAll_Final <- FinalAnnotations(MergeAllAnnotation, Counts_joined)
+write.table(MergedAll_Final, "Annotations.tsv", 
+            sep = "\t",
+            quote = FALSE, 
+            col.names = FALSE, 
+            row.names = FALSE)
+
+this time, change the ref_group_names to the name of the Ref "Pt15Ref"
+Ref_SpaceMapX <- SpaceMapX::CreateSpaceMapXObject(raw_counts_matrix="countMatrix.tsv", 
+                                             gene_order_file="./siCNV_GeneOrderFile.tsv",
+                                             annotations_file="./Annotations.tsv",
+                                             delim="\t",
+                                             ref_group_names= c("Pt15Ref"),
+                                             chr_exclude = c("ChrM"))
+
+
+Ref_SpaceMapXNoGroup = SpaceMapX::run(Ref_SpaceMapX,
+                                  cutoff=0.1,
+                                  out_dir="./CloneFinalUnGroup", 
+                                  num_threads = 10,
+                                  denoise=T,
+                                  output_format = "png",
+                                  hclust_method='ward.D2',
+                                  cluster_by_groups=F,
+                                  analysis_mode = "samples",
+                                  tumor_subcluster_partition_method = "qnorm",
+                                  HMM=F)
+
+
+clustering <- read.dendrogram(file="./CloneFinalUnGroup/infercnv.preliminary.observations_dendrogram.txt")
+clustering_phylo <- as.phylo(clustering)
+my.subtrees = subtrees(clustering_phylo)  # subtrees() to subset
+png("clustering_phylo.png",width=10000,height=10500, res = 300)
+plot(clustering_phylo,show.tip.label = FALSE)
+nodelabels(text=1:clustering_phylo$Nnode,node=1:clustering_phylo$Nnode+Ntip(clustering_phylo))
+dev.off()
+
+```
+# separate twigs using CNV pattern. for example, it can be separated as 112, 444, 677. 3 twigs in total.
+ShowTwigSpotsList(112, 444, 677)
+# this function will generate a csv file with spots barcode, save this csv file as Ref.csv and load it back to Rstudio
+```r
+
+# set each csv file a clone name like clone0 for same as Ref, cloneA, cloneB, for more and more CNV patten changes, CloneX is the clone shown on both lymph nodes and also tissue. if there are more Clone on both tissues. name it as CloneX1, CloneX2, CloneX3.
+load it back to Rstudio.
+
+
+
+AllEpitheliumEnriched <- rbind(cloneA,CloneB,CloneX)
+MergeAllAnnotation<-rbind(AllEpitheliumEnriche,selected_benign)
+
+MergedAll_Final <- FinalAnnotations(MergeAllAnnotation, Counts_joined)
+write.table(MergedAll_Final, "Annotations.tsv", 
+            sep = "\t",
+            quote = FALSE, 
+            col.names = FALSE, 
+            row.names = FALSE)
+
+#change the ref_group_names to the name of the Ref "Pt15Ref"
+Ref_SpaceMapX <- SpaceMapX::CreateSpaceMapXObject(raw_counts_matrix="countMatrix.tsv", 
+                                             gene_order_file="./siCNV_GeneOrderFile.tsv",
+                                             annotations_file="./Annotations.tsv",
+                                             delim="\t",
+                                             ref_group_names= c("Pt15Ref"),
+                                             chr_exclude = c("ChrM"))
+
+# change the cluster_by_groups=T 
+Ref_SpaceMapXGroup = SpaceMapX::run(Ref_SpaceMapX,
+                                  cutoff=0.1,
+                                  out_dir="./CloneFinalGroup", 
+                                  num_threads = 10,
+                                  denoise=T,
+                                  output_format = "png",
+                                  hclust_method='ward.D2',
+                                  cluster_by_groups=T,
+                                  analysis_mode = "samples",
+                                  tumor_subcluster_partition_method = "qnorm",
+                                  HMM=F)
+
+
+# this is the final results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 # 
 histologylist<-rbind(A2_histology,P4_histology,LII1_histology)
 histology_df <- as.data.frame(table(histologylist$Histology))
