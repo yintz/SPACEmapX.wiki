@@ -44,7 +44,8 @@ Save this File as "SpatialDataTable.csv"
 
 # Work-Flow
 
-![workflow1](https://github.com/yintz/SPACEmapX/blob/8f1640d5258b0439b583e7658aba1c6aa80ce79b/Figures/workflowdemo.png)
+![workflow1](https://github.com/yintz/SPACEmapX/blob/d934cbc53e177f392432acbbc54da0ea0bd2abea/Figures/graph.png)
+
 
 Preparation of data
 * Construct matrix of all tissue sections to be analysed
