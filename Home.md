@@ -959,10 +959,10 @@ ggplot() +
 ```
 
 The final spatial images for this patient are:
-![Final spatial plots](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/SPACEmapX_github_final_spatial_12June26.pdf)
+![Final spatial plots](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/SPACEmapX_github_final_spatial_12June26.png)
 
 Examples of the additional whole-patient plots:
-![Whole-patient plots](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/SPACEmapX_github_whole_patient_plots_12June26.pdf)
+![Whole-patient plots](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/SPACEmapX_github_whole_patient_plots_12June26.png)
 
 
 
@@ -1013,8 +1013,7 @@ ggsave(file.path(out_dir_seurat, "clone", paste0("Spatial_cross_section_", patie
        prostate, width  = wp_layout$width_div, height = wp_layout$height)
 ```
 Cross-section plot:
-![Spatial cross-section combined plot](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/SPACEmapX_github_cross_section_12June26.pdf)
-
+![Spatial cross-section combined plot](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/SPACEmapX_github_cross_section_12June26.png)
 
 
 
