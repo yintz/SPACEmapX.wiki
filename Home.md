@@ -4,7 +4,7 @@ This page documents the main stages of the SPACEmapX inferCNV workflow for analy
 
 ![SPACEmapX workflow](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/Pipeline_Overview_June26.png)
 
----
+---Guide_Figures/.png
 
 ## Pipeline overview
 
@@ -206,7 +206,8 @@ CNVscore <- colMeans((express_data - 1)^2) # center the raw data around 0 by min
 ```
 
 
-## Step 2C) applying an iterative kmeans clustering alongside a local minimum (valley) approach to determine the correct number of Kmeans clusters needed in order to achieve 1 cluster with a relatively low inferCNV score, prioritising a clean reference first but then still aiming for as large of a reference as possible.
+## Step 2C) selecting the reference barcodes
+Applying an iterative kmeans clustering alongside a local minimum (valley) approach to determine the correct number of Kmeans clusters needed in order to achieve 1 cluster with a relatively low inferCNV score, prioritising a clean reference first but then still aiming for as large of a reference as possible.
 ```r
 k_window = 3                        # size of valley (compares to the neighbouring 3 k's) - default=3
 min_size = 0.1 * ncol(express_data) # Minimum size of reference = 10% of benign - default=10%=0.1
@@ -329,10 +330,10 @@ run_infercnv_pipeline(
 
 ---
 
-# Step 3 — Cluster epithelial barcodes (Cancer & Benign) using inferCNV leiden clustering
+# Step 3 — Cluster epithelial barcodes using inferCNV leiden clustering
 
 
-## Step 3A) First we add the reference into the seurat object and filter for the barcodes we want to input into inferCNV
+## Step 3A) First we add the reference into the seurat object and filter for the barcodes we want to input into inferCNV (Cancer & Benign) 
 ```r
 seurat_iCNV_object <- readRDS(paste0(path, "/seurat_object_noSampling.RDS"))
 
@@ -350,7 +351,8 @@ saveRDS(seurat_iCNV_object, paste0(path, "/seurat_iCNV_object.RDS"))
 ```
 
 
-## Step 3B) Now we run inferCNV again on all of the epithelial barcodes with analysis mode now set to subcluster, and using the in-built leiden clustering to cluster the barcodes based on the inferCNV output data
+## Step 3B) Run inferCNV with leiden clustering
+Now we run inferCNV again on all of the epithelial barcodes with analysis mode now set to subcluster, and using the in-built leiden clustering to cluster the barcodes based on the inferCNV output data
 ```r
 data.table::fwrite(as.matrix(seurat_iCNV_object[["Spatial"]]$counts), file.path(out_dir, "final_counts_withRef.tsv"), sep = "\t", quote = TRUE, row.names = TRUE)
 data.table::fwrite(as.matrix(seurat_iCNV_object@meta.data[,c("Barcode","Histology")]), file.path(out_dir, "final_annotations_withRef.tsv"), sep = "\t", quote = TRUE, row.names = FALSE, col.names = FALSE)
@@ -399,7 +401,8 @@ try(inferCNV_object <- infercnv::run(
 
 
 
-## Step 3C) Once inferCNV has completed, we can now extract the barcode clusterings and these will form the initial_clone_groupings which can then be refined into the final clone calls.
+## Step 3C) Extract the initial_clone_groupings
+Once inferCNV has completed, we can now extract the barcode clusterings and these will form the initial_clone_groupings which can then be refined into the final clone calls.
 Additionally, any clusters which have <10 barcodes are combined into the 'sgl' category and will be excluded
 ```r
 leiden_clustering = inferCNV_object@tumor_subclusters[["subclusters"]][["all_observations"]]
@@ -429,7 +432,8 @@ write.table(clone_groupings, paste0(out_dir, "/initial_clone_groupings.txt"))
 
 
 
-## Step 3D) Final plots showing distribution of initial_clone across different sections, and generating a sampled inferCNV heatmap showing CNV signal per initial_clone
+## Step 3D) Generate plots
+Final plots showing distribution of initial_clone across different sections, and generating a sampled inferCNV heatmap showing CNV signal per initial_clone
 ```r
 seurat_iCNV_object <- readRDS(paste0(path, "/seurat_iCNV_object.RDS"))
 clone_groupings <- read.table(paste0(out_dir, "/initial_clone_groupings.txt"))
@@ -578,7 +582,8 @@ rownames(clone_groupings) <- clone_groupings$Barcode
 ```
 
 
-## Step 4B) Assess the inital_clone inferCNV sampled heatmap and determine which clones should be merged based on having the same signal
+## Step 4B) Determine preliminary clonal annotations
+Assess the inital_clone inferCNV sampled heatmap and determine which clones should be merged based on having the same signal
 Also check the inital_clones per section plot to determine which clones are in the Lymph Nodes and can be termed an X-clone
 
 Exclude means these barcodes are excluded from all downstream analysis. Other refers to the non-epithelial barcodes (e.g. Stroma) which do not belong to any clone.
@@ -617,7 +622,8 @@ table(seurat_iCNV_object$Histology, seurat_iCNV_object$clone)
 ```
 
 
-## Step 4C) To plot these clones onto the spatial images and determine what changes need to be made, we first need a good colour palette to be generated for each clone
+## Step 4C) Choose colour palette
+To plot these clones onto the spatial images and determine what changes need to be made, we first need a good colour palette to be generated for each clone
 ```r
 ## Set universal colours for each clone and histology annotation
 clones <- unique(clone_groupings[!clone_groupings$clone %in% c("0", "Other", "Exclude"),"clone"])
@@ -649,7 +655,8 @@ histology_cols=c("Stroma"="#F4C0BA","Benign"="#0077B6", "GG1"="#d15c52","GG2"="#
 ```
 
 
-## Step 4D) Now we loop through each section, generating the necessary sections before combining these into a single plot
+## Step 4D) Analyse each section
+Now we loop through each section, generating the necessary sections before combining these into a single plot
 - During this step, we also filter out all spots which have no direct neighbouring spots of the same clone (through a nearest neighbours approach). This serves to remove anomalies and simplify downstream analyses.
 - Additionally, in a situation where any clone has <10 barcodes on a single section, those <10 barcodes are excluded. This is because having at least 10 barcodes in one location is a prerequisite for the annotation of a clone, alongside having a unique CNV profile
 ```r
@@ -778,7 +785,8 @@ subset(seurat_visium_section, subset = clone %in% c("0", "A"))
 ```
 
 
-## Step 4E) Make iterative changes to the clones, re-run the spatial plots and run sampled inferCNV on these clones to assess further changes
+## Step 4E) Make iterative changes to the clone calls
+Re-run the spatial plots and run sampled inferCNV on these clones to assess further changes
 The code below shows how to generate a sampling inferCNV heatmap of the clones. Sampling is done to ensure small clones are still visible on the heatmap, and has the additional benefit of being faster to run (and can usually be run locally)
 ```r
 # For each clone, adjust barcode numbers to the size of the smallest clone + 10% of the size of the original clone
