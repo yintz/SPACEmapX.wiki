@@ -2,7 +2,7 @@
 
 This page documents the main stages of the SPACEmapX inferCNV workflow for analysing spatial transcriptomics data. The schematic below summarises the full pipeline, from input Visium data and spot-wise histology annotations through to clone refinement, clonal-tree construction, and spatial clone visualisation.
 
-![SPACEmapX workflow](Pipeline_Overview_June26.png)
+![SPACEmapX workflow](Guide_Figures/Pipeline_Overview_June26.png)
 
 ---
 
@@ -14,8 +14,7 @@ This page documents the main stages of the SPACEmapX inferCNV workflow for analy
 | Step 2 | Select the cleanest unaltered benign epithelial reference set. | Reference spot groupings for downstream inferCNV runs. |
 | Step 3 | Cluster epithelial barcodes using inferCNV output. | Initial clone groupings derived from copy-number signal. |
 | Step 4 | Refine clone assignments. | Final clone labels with interpretable CNA signal and spatial plausibility. |
-| Step 5 | Overlay clone calls onto spatial sections. | Spatial maps showing clone distribution across neighbouring tissue 
-sections. |
+| Step 5 | Overlay clone calls onto spatial sections. | Spatial maps showing clone distribution across neighbouring tissue sections. |
 | Step 6 | Generate a clonal tree. | Hierarchical clone ordering based on manually assessed major CNAs. |
 
 ---
@@ -279,7 +278,7 @@ ggplot(stat_plot, aes(x = k, y = cnv_norm, group = 1)) +
   theme_minimal()
 dev.off()
 ```
-![Automatic selection of number of Kmeans clusters (k)](SPACEmapX_github_cnvVar_by_k_window_MB_11June26.png)
+![Automatic selection of number of Kmeans clusters (k)](Guide_Figures/SPACEmapX_github_cnvVar_by_k_window_MB_11June26.png)
 In this example, the plot shows that 7 clusters (k=7) should be used when running Kmeans clustering on the inferCNV reference run. 
 This is because the CNVscore of the lowest-scoring cluster is the lowest when 7 Kmeans clusters are used.
 
@@ -308,7 +307,7 @@ ggplot(kmeans.result_output, aes(x = as.factor(k_group), y = CNVscore, fill=size
 dev.off()
 message("CNV variance plot saved")
 ```
-![Automated selection of which Kmeans cluster to use once k was chosen](SPACEmapX_github_k_group_CNVscore_k_MB_11June26.png)
+![Automated selection of which Kmeans cluster to use once k was chosen](Guide_Figures/SPACEmapX_github_k_group_CNVscore_k_MB_11June26.png)
 In this example, the plot shows that when running kmeans with 7 clusters (k=7), cluster 7 has the 
 lowest CNVscore, whilst still being larger than the minimum 10% of the total benign barcodes (clusters with <10% are shown in grey).
 
@@ -325,7 +324,7 @@ run_infercnv_pipeline(
   cluster_by_groups      = TRUE,
   resume_mode            = TRUE)
 ```
-![inferCNV heatmap showing the reference barcodes selected](SPACEmapX_github_inferCNV_ref_MB_11June26.png)
+![inferCNV heatmap showing the reference barcodes selected](Guide_Figures/SPACEmapX_github_inferCNV_ref_MB_11June26.png)
 
 
 ---
@@ -396,7 +395,7 @@ try(inferCNV_object <- infercnv::run(
     up_to_step = 15 # change to 99 if inferCNV heatmaps are needed, will crash if samples are too large
     ))
 ```
-![inferCNV heatmap with leiden clustering](SPACEmapX_github_leiden_clustering_MB_12June26.png)
+![inferCNV heatmap with leiden clustering](Guide_Figures/SPACEmapX_github_leiden_clustering_MB_12June26.png)
 
 
 
@@ -477,7 +476,7 @@ ggplot(count_table, aes(x = initial_clone, y = section, fill = share)) +
     axis.text.x = element_text(angle = 45, hjust = 1))
 dev.off()
 ```
-![initial_clones per section](SPACEmapX_github_initial_clone_per_section_12June26.png)
+![initial_clones per section](Guide_Figures/SPACEmapX_github_initial_clone_per_section_12June26.png)
 
 ```r
 ## PLOT 3ii) Re-Run inferCNV to cluster by initial_clones
@@ -515,7 +514,7 @@ run_infercnv_pipeline(
   resume_mode            = FALSE
 )
 ```)
-![Sampled inferCNV heatmap of initial_clones](SPACEmapX_github_initial_clone_sampled_MB_12June26.png)
+![Sampled inferCNV heatmap of initial_clones](Guide_Figures/SPACEmapX_github_initial_clone_sampled_MB_12June26.png)
 
 ```r
 ## PLOT 3iii) Re-Run inferCNV on all epithelial barcodes without leiden clustering (instead grouped by Histology)
@@ -528,7 +527,7 @@ run_infercnv_pipeline(
   resume_mode            = TRUE
 )
 ```
-![inferCNV heatmap of histology](SPACEmapX_github_histology_heatmap_MB_12June26.png)
+![inferCNV heatmap of histology](Guide_Figures/SPACEmapX_github_histology_heatmap_MB_12June26.png)
 We reccomend re-plotting these heatmaps using ComplexHeatmap (described at the end of this guide)
 
 
@@ -585,10 +584,10 @@ Also check the inital_clones per section plot to determine which clones are in t
 Exclude means these barcodes are excluded from all downstream analysis. Other refers to the non-epithelial barcodes (e.g. Stroma) which do not belong to any clone.
 
 By first looking at the initial_clone heatmap again, we can start annotating some of the clones, such as Clone 0
-![First annotation of initial_clones](SPACEmapX_github_initial_clone_sampled_annotated_MB_12June26.png)
+![First annotation of initial_clones](Guide_Figures/SPACEmapX_github_initial_clone_sampled_annotated_MB_12June26.png)
 
 By checking which initial_clones are in the Lymph Nodes, we can determine which initial_clones are Xclones
-![initial_clone per section](SPACEmapX_github_initial_clone_per_section_annotated_12June26.png)
+![initial_clone per section](Guide_Figures/SPACEmapX_github_initial_clone_per_section_annotated_12June26.png)
 
 ```r
 # The current clone calls at this stage
@@ -864,8 +863,8 @@ clone_groupings[rownames(clone_split), "clone"] <- clone_split$clone
 ## This can be done multiple times to produce the final clone calls for this patient
 ```
 By then checking the location of these divided clones spatially, and checking the signal on the heatmap, we can determine if the split is indeed required, and what to now name these clones
-![inferCNV heatmap for c02 clone split](SPACEmapX_github_clone_split_heatmap_12June26.png)
-![Spatial images for c02 clone split](SPACEmapX_github_clone_split_spatial_12June26.png)
+![inferCNV heatmap for c02 clone split](Guide_Figures/SPACEmapX_github_clone_split_heatmap_12June26.png)
+![Spatial images for c02 clone split](Guide_Figures/SPACEmapX_github_clone_split_spatial_12June26.png)
 In section P2, we can see c02.3 has it's own spatial location, and in the heatmap we see a unique gain on chr18p.
 Therefore, in this situation, c02.1 & c02.2 can be combined, whereas c02.3 is its own clone. So they are seperate X-clones (c02.1-2=X1 & c02.3=X2)
 
@@ -907,7 +906,7 @@ clone_split[clone_split$Dendrogram.Group==10, "clone"] <- "D"
 clone_split[clone_split$Dendrogram.Group==11, "clone"] <- "E"
 clone_groupings[rownames(clone_split), "clone"] <- clone_split$clone
 ```
-![Final inferCNV heatmap](SPACEmapX_github_final_heatmap_12June26.png)
+![Final inferCNV heatmap](Guide_Figures/SPACEmapX_github_final_heatmap_12June26.png)
 
 ---
 
@@ -960,10 +959,10 @@ ggplot() +
 ```
 
 The final spatial images for this patient are:
-![Final spatial plots](SPACEmapX_github_final_spatial_12June26.pdf)
+![Final spatial plots](Guide_Figures/SPACEmapX_github_final_spatial_12June26.pdf)
 
 Examples of the additional whole-patient plots:
-![Whole-patient plots](SPACEmapX_github_whole_patient_plots_12June26.pdf)
+![Whole-patient plots](Guide_Figures/SPACEmapX_github_whole_patient_plots_12June26.pdf)
 
 
 
@@ -1014,7 +1013,7 @@ ggsave(file.path(out_dir_seurat, "clone", paste0("Spatial_cross_section_", patie
        prostate, width  = wp_layout$width_div, height = wp_layout$height)
 ```
 Cross-section plot:
-![Spatial cross-section combined plot](SPACEmapX_github_cross_section_12June26.pdf)
+![Spatial cross-section combined plot](Guide_Figures/SPACEmapX_github_cross_section_12June26.pdf)
 
 
 
@@ -1054,13 +1053,13 @@ complex_heatmap_unordered(
 )
 ```
 We can then generate these improved ComplexHeatmap plots:
-![ComplexHeatmap](SPACEmapX_github_ComplexHeatmap_12June26.png)
+![ComplexHeatmap](Guide_Figures/SPACEmapX_github_ComplexHeatmap_12June26.png)
 
 
 Within each clone, these can be plotted with either heirachical clustering or randomly ordered.
 Heirachical clustering is ideal for determining if clones need further splitting, however randomly ordered is better for final visualisations
 We can then generate these improved ComplexHeatmap plots:
-![Comparison of the two choices for ComplexHeatmap ordering](SPACEmapX_github_hClust_randClust_heatmap_comparison_12June26.png)
+![Comparison of the two choices for ComplexHeatmap ordering](Guide_Figures/SPACEmapX_github_hClust_randClust_heatmap_comparison_12June26.png)
 
 
 
@@ -1072,7 +1071,7 @@ In order to produce the clonal 'phylogenetic' tree of clonal progression, we rec
 Then, we suggest ignoring any CNV signals that are very thin, very weak, or are present in Clone 0
 
 For this example patient, the key CNVs have been highlighted here:
-![Major CNVs present](SPACEmapX_github_CNVs_onHeatmap_12June26.png)
+![Major CNVs present](Guide_Figures/SPACEmapX_github_CNVs_onHeatmap_12June26.png)
 
 - Gains or Losses could be smaller regions, whole chromsome arms, or whole chromosomes.
 - We also made these decisions based on the assumption that a double loss could not be re-gained.
@@ -1080,7 +1079,7 @@ For this example patient, the key CNVs have been highlighted here:
 
 By then determining the logic ordering of these CNVs, we can determine the clonal tree:
 
-![Final Clonal Tree](SPACEmapX_github_clonal_tree_12June26.png)
+![Final Clonal Tree](Guide_Figures/SPACEmapX_github_clonal_tree_12June26.png)
 
 
 
