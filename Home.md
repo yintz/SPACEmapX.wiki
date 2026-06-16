@@ -1148,7 +1148,7 @@ We can then generate these improved ComplexHeatmap plots:
 Within each clone, these can be plotted with either heirachical clustering or randomly ordered.
 Heirachical clustering is ideal for determining if clones need further splitting, however randomly ordered is better for final visualisations
 We can then generate these improved ComplexHeatmap plots:
-![Comparison of the two choices for ComplexHeatmap ordering](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/SPACEmapX_github_hClust_randClust_heatmap_comparison_12June26.png)
+![Comparison of the two choices for ComplexHeatmap ordering](https://github.com/SPACEgroupX/SPACEmapX/blob/main/Guide_Figures/SPACEmapX_github_hClust_randClust_heatmap_comparison_12June26.png)
 
 
 
