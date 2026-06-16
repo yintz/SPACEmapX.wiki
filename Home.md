@@ -8,12 +8,12 @@ This page documents the main stages of the SPACEmapX inferCNV workflow for analy
 
 | Step | Purpose | Main output |
 |---|---|---|
-| Step 1 | Load section-level Visium count matrices, spatial images, and spot-wise histology annotations. | A merged Seurat object containing all sections for one patient, plus matched histology metadata. |
-| Step 2 | Select the cleanest unaltered benign epithelial reference set. | Reference spot groupings for downstream inferCNV runs. |
-| Step 3 | Cluster epithelial barcodes using inferCNV output. | Initial clone groupings derived from copy-number signal. |
-| Step 4 | Refine clone assignments. | Final clone labels with interpretable CNA signal and spatial plausibility. |
-| Step 5 | Overlay clone calls onto spatial sections. | Spatial maps showing clone distribution across neighbouring tissue sections. |
-| Step 6 | Generate a clonal tree. | Hierarchical clone ordering based on manually assessed major CNAs. |
+| Step1 | Load section-level Visium count matrices, spatial images, and spot-wise histology annotations. | A merged Seurat object containing all sections for one patient, plus matched histology metadata. |
+| Step2 | Select the cleanest unaltered benign epithelial reference set. | Reference spot groupings for downstream inferCNV runs. |
+| Step3 | Cluster epithelial barcodes using inferCNV output. | Initial clone groupings derived from copy-number signal. |
+| Step4 | Refine clone assignments. | Final clone labels with interpretable CNA signal and spatial plausibility. |
+| Step5 | Overlay clone calls onto spatial sections. | Spatial maps showing clone distribution across neighbouring tissue sections. |
+| Step6 | Generate a clonal tree. | Hierarchical clone ordering based on manually assessed major CNAs. |
 
 ---
 
