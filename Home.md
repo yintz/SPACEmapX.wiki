@@ -4,8 +4,6 @@ This page documents the main stages of the SPACEmapX inferCNV workflow for analy
 
 ![SPACEmapX workflow](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/Pipeline_Overview_June26.png)
 
----Guide_Figures/.png
-
 ## Pipeline overview
 
 | Step | Purpose | Main output |
@@ -33,8 +31,12 @@ library(infercnv)
 library(viridis)
 sessionInfo()
 
-  path = "XXXXXXX"
-  data_path = "XXXXXXX"
+path = "~/SPACEmapX_github/pt20_practise_dataset/outputs"
+data_input_path = "~/SPACEmapX_github/pt20_practise_dataset/input_data/Prostate_and_Lymph_nodes"
+histology_input_path = "~/SPACEmapX_github/pt20_practise_dataset/input_data/histology_annotations"
+gene_order_file_path = "~/SPACEmapX_github/pt20_practise_dataset/input_data/siCNV_GeneOrderFile.tsv"
+
+patient_name <- "20"
 
   out_dir <- file.path(path, "inferCNV_output")
   out_dir_noRef <- file.path(path, "inferCNV_output_noRef")
@@ -48,7 +50,8 @@ sessionInfo()
           file.path(out_dir_clonal, "initial_clone_NotSampled"))
   invisible(sapply(dirs, dir.create, recursive = TRUE, showWarnings = FALSE))
 
-patient_number <- "20"
+# ------------------------------------------------------------------------------
+
 section_names <- c("A1","A2","P1","P2", "LII1", "Bi2", "Bi1.3")
 file_location <- c("V52L25-313_A_PROA120_A1", "V52L25-399_A_PROA120_A2",
                      "V52L25-348_B_PROA120_P1", "V52L25_348_A_PROA120_P2",
@@ -82,12 +85,12 @@ for (sn in seq_along(section_names)){
   message(section_names[sn])
 
   ## Load visium RNA data
-  count_matrix <- Read10X_h5(file.path(data_path, file_location[sn], "filtered_feature_bc_matrix.h5"), use.names = FALSE)
+  count_matrix <- Read10X_h5(file.path(data_input_path, file_location[sn], "filtered_feature_bc_matrix.h5"), use.names = FALSE)
   colnames(count_matrix) <- paste0(patient_name, "_", section_names[sn], "_", colnames(count_matrix))
   colnames(count_matrix) <- gsub("-", ".", colnames(count_matrix))
   
   ## Load histology
-  histology_annotations_section <- read.csv(paste0(data_path, "/../histology_annotations/", histologyannotations_file_list[sn],".csv")  )
+  histology_annotations_section <- read.csv(file.path(histology_input_path, paste0(histologyannotations_file_list[sn],".csv")))
   colnames(histology_annotations_section) <- c("Barcode", "Initial_Histology")
   histology_annotations_section$Barcode <- paste0(patient_name, "_", section_names[sn], "_", histology_annotations_section$Barcode)
   histology_annotations_section$Barcode <- gsub("-", ".", histology_annotations_section$Barcode)
@@ -97,15 +100,15 @@ for (sn in seq_along(section_names)){
   
   ## Create seurat object of only RNA data
   seurat_list[[sn]] <- CreateSeuratObject(count_matrix, min.cells = 0, min.features = 0,
-                                          assay = "Spatial", project = "Prostate_spatial", 
-                                          names.delim = "_", names.field = 2, meta.data = histology_annotations_section)
+                                       assay = "Spatial", names.delim = "_", names.field = 2, 
+                                       meta.data = histology_annotations_section)
   
   ## Load image data and generate new seurat object with both image and RNA
-  seurat_visium_image <- Read10X_Image(file.path(data_path, file_location[sn], "spatial"), image.name = "tissue_hires_image.png",
+  seurat_visium_image <- Read10X_Image(file.path(data_input_path, file_location[sn], "spatial"), image.name = "tissue_lowres_image.png",
                                        assay = "Spatial", slice = "slice1",
                                        filter.matrix = TRUE, image.type = "VisiumV2")
   
-  seurat_visium <- Load10X_Spatial(file.path(data_path, file_location[sn]),
+  seurat_visium <- Load10X_Spatial(file.path(data_input_path, file_location[sn]),
     filename = "filtered_feature_bc_matrix.h5",
     assay = "Spatial", slice = "slice1",
     filter.matrix = TRUE, to.upper = FALSE,
@@ -115,7 +118,9 @@ for (sn in seq_along(section_names)){
 }
 seurat_object <- merge(seurat_list[[1]], y = seurat_list[-1])
 seurat_object[["Spatial"]] <- JoinLayers(seurat_object[["Spatial"]])
+
 saveRDS(seurat_object, file.path(path, "seurat_object_noSampling.RDS"))
+write.csv(histology_annotations, file.path(path, "annotations_combined.csv"))
 ```
 
 ---
@@ -132,7 +137,7 @@ The function below assists with running inferCNV by combining the first step (Cr
 
 N.B. If your sample is very large (over ~50,000 barcodes being inputted into inferCNV), then inferCNV struggles with the internal plotting. To overcome this, you can run with no_plot=TRUE and then use the partial outputs to generate the inferCNV heatmap using ComplexHeatmap (this is discussed in further detail at the end of this guide)
 ```r
-run_infercnv_pipeline <- function(
+  run_infercnv_pipeline <- function(
     raw_counts_matrix_path,
     annotations_path,
     out_dir,
@@ -140,43 +145,37 @@ run_infercnv_pipeline <- function(
     cluster_by_groups   = FALSE,
     resume_mode         = FALSE,
     k_obs_groups        = 1
-) {
-  mode <- match.arg(mode)
-  
-  inferCNV_obj <- infercnv::CreateInfercnvObject(
-    raw_counts_matrix = raw_counts_matrix_path,
-    annotations       = annotations_path,
-    gene_order_file   = gene_order_file_path,
-    delim             = "\t",
-    ref_group_names   = ref_group_names,
-    chr_exclude       = c("chrM", "chrY")
-  )
-  common_args <- list(
-    cutoff              = 0.1,
-    out_dir             = out_dir,
-    num_threads         = 10,
-    save_rds            = FALSE,
-    window_length       = 101,
-    denoise             = TRUE,
-    useRaster           = TRUE,
-    hclust_method       = "ward.D2",
-    cluster_by_groups   = cluster_by_groups,
-    resume_mode         = resume_mode,
-    k_obs_groups        = k_obs_groups,
-    plot_probabilities  = FALSE,
-    inspect_subclusters = FALSE,
-    write_phylo         = TRUE,
-    analysis_mode       = "samples",
-    no_plot = FALSE
-  )
-  inferCNV_obj <- do.call(try(infercnv::run,
-      c(list(infercnv_obj = inferCNV_obj),
-        args,
-        mode_args))
+  ) {
+    inferCNV_obj <- infercnv::CreateInfercnvObject(
+      raw_counts_matrix = raw_counts_matrix_path,
+      annotations       = annotations_path,
+      gene_order_file   = gene_order_file_path,
+      delim             = "\t",
+      ref_group_names   = ref_group_names,
+      chr_exclude       = c("chrM", "chrY")
     )
-  message("inferCNV run complete")
-  invisible(inferCNV_obj)
-}
+    inferCNV_obj <- infercnv::run(
+      inferCNV_obj,
+      cutoff              = 0.1,
+      out_dir             = out_dir,
+      num_threads         = 10,
+      save_rds            = FALSE,
+      window_length       = 101,
+      denoise             = TRUE,
+      useRaster           = TRUE,
+      hclust_method       = "ward.D2",
+      cluster_by_groups   = cluster_by_groups,
+      resume_mode         = resume_mode,
+      k_obs_groups        = k_obs_groups,
+      plot_probabilities  = FALSE,
+      inspect_subclusters = FALSE,
+      write_phylo         = TRUE,
+      analysis_mode       = "samples",
+      no_plot = FALSE
+    )
+    message("inferCNV run complete")
+    invisible(inferCNV_obj)
+  }
 ```
 
 
@@ -315,7 +314,7 @@ lowest CNVscore, whilst still being larger than the minimum 10% of the total ben
 ```r
 ## PLOT 2iii) Overwrite previous inferCNV heatmap with a heatmap showing reference barcodes clustered as a seperate group
 reference_annotations <- read.table(file.path(out_dir_noRef, "final_annotations_benign_noRef.tsv"), sep = "\t")
-reference_annotations[reference_annotations$V1 %in% ref_barc,"V2"] <- paste0("Pt", patient_number, "_Benign_Reference")
+reference_annotations[reference_annotations$V1 %in% ref_barc,"V2"] <- paste0("Pt", patient_name, "_Benign_Reference")
 write.table(reference_annotations, file.path(out_dir_noRef, "final_reference_annotations_benign_noRef.tsv"), sep = "\t", quote = FALSE, row.names = FALSE, col.names = FALSE)
 
 run_infercnv_pipeline(
@@ -342,7 +341,7 @@ epithelial_cell_types = c("Benign", "GG1", "GG2", "GG3", "GG4", "GG5", "Metastat
 ## Add reference barcodes into the metadata with reference columns, and into the Histology column
 reference <- ifelse(colnames(seurat_iCNV_object) %in% ref_barc, "Ref", "No")
 seurat_iCNV_object <- AddMetaData(seurat_iCNV_object, metadata = reference, col.name = "reference")
-seurat_iCNV_object$Histology[colnames(seurat_iCNV_object) %in% ref_barc] <- paste0("Pt", patient_number, "_Benign_Reference")
+seurat_iCNV_object$Histology[colnames(seurat_iCNV_object) %in% ref_barc] <- paste0("Pt", patient_name, "_Benign_Reference")
 saveRDS(seurat_iCNV_object, paste0(path, "/seurat_object.RDS"))
 
 ## Subset the seurat object to include only the barcodes that we want to run with
@@ -365,7 +364,7 @@ inferCNV_object <- infercnv::CreateInfercnvObject(
     annotations = file.path(out_dir, "final_annotations_withRef.tsv"),
     gene_order_file = gene_order_file_path,
     delim = "\t",
-    ref_group_names = paste0("Pt", patient_number, "_Benign_Reference"),
+    ref_group_names = paste0("Pt", patient_name, "_Benign_Reference"),
     chr_exclude = c("chrM", "chrY")
     )
 try(inferCNV_object <- infercnv::run(
@@ -499,7 +498,7 @@ for (q in seq_along(unique(clone_groupings$initial_clone))) {
   clone_groupings_adjusted <- rbind(clone_groupings_adjusted, clone_groupings_clone)}
 
 ref_barc <- colnames(seurat_iCNV_object)[seurat_iCNV_object@meta.data[,"reference"]=="Ref"]
-seurat_iCNV_object$initial_clone[colnames(seurat_iCNV_object) %in% ref_barc] <- paste0("Pt", patient_number, "_Benign_Reference")
+seurat_iCNV_object$initial_clone[colnames(seurat_iCNV_object) %in% ref_barc] <- paste0("Pt", patient_name, "_Benign_Reference")
 seurat_iCNV_clonal <- subset(seurat_iCNV_object, cells = c(clone_groupings_adjusted$Barcode, ref_barc))
 
 clonal_annotations <- seurat_iCNV_clonal@meta.data[,c("Barcode","initial_clone")]
@@ -513,7 +512,7 @@ run_infercnv_pipeline(
   raw_counts_matrix_path = file.path(out_dir_clonal, "initial_clone_sampled/final_counts_clonal.tsv"),
   annotations_path       = file.path(out_dir_clonal, "initial_clone_sampled/final_clonal_annotations.tsv"),
   out_dir                = file.path(out_dir_clonal, "initial_clone_sampled"),
-  ref_group_names        = paste0("Pt", patient_number, "_Benign_Reference"),
+  ref_group_names        = paste0("Pt", patient_name, "_Benign_Reference"),
   cluster_by_groups      = TRUE,
   resume_mode            = FALSE
 )
@@ -526,7 +525,7 @@ run_infercnv_pipeline(
   raw_counts_matrix_path = file.path(out_dir, "final_counts_withRef.tsv"),
   annotations_path       = file.path(out_dir, "final_annotations_withRef.tsv"),
   out_dir                = out_dir,
-  ref_group_names        = paste0("Pt", patient_number, "_Benign_Reference"),
+  ref_group_names        = paste0("Pt", patient_name, "_Benign_Reference"),
   cluster_by_groups      = TRUE,
   resume_mode            = TRUE
 )
@@ -542,10 +541,10 @@ In this step, we take the initial_clone_groupings as determined by inferCNV leid
 We will begin with a fresh script, assuming that Step 0 (paths & packages) has been run as before
 
 
-## Step 4A) Import patient data & histology
+## Step 4A) Re-import patient data & histology
 ```r
 ## Import histology
-histology_annotations <- read.csv(file.path(path, "annotations_corrected.csv"))
+histology_annotations <- read.csv(file.path(path, "annotations_combined.csv"))
 histology_annotations <- histology_annotations[,-1]
 rownames(histology_annotations) <- histology_annotations$Barcode
 
@@ -561,7 +560,7 @@ for (sn in seq_along(section_names)){
   colnames(count_matrix) <- gsub("-", ".", colnames(count_matrix))
   
   seurat_visium_image <- Read10X_Image(
-    file.path(data_path, file_location[sn], "spatial"), image.name = "tissue_hires_image.png",
+    file.path(data_path, file_location[sn], "spatial"), image.name = "tissue_lowres_image.png",
     assay = "Spatial", slice = "slice1",
     filter.matrix = TRUE, image.type = "VisiumV2")
   seurat_visium <- Load10X_Spatial(
@@ -659,8 +658,83 @@ histology_cols=c("Stroma"="#F4C0BA","Benign"="#0077B6", "GG1"="#d15c52","GG2"="#
 Now we loop through each section, generating the necessary sections before combining these into a single plot
 - During this step, we also filter out all spots which have no direct neighbouring spots of the same clone (through a nearest neighbours approach). This serves to remove anomalies and simplify downstream analyses.
 - Additionally, in a situation where any clone has <10 barcodes on a single section, those <10 barcodes are excluded. This is because having at least 10 barcodes in one location is a prerequisite for the annotation of a clone, alongside having a unique CNV profile
+
+### Additonal function
+This function enables us to remove any spots which have no direct neighbouring spots of the same clone 
 ```r
-# Seurat analysis section-by-section  --------------------------------------------------------------------------------------------
+neighbour_barcodes <- function(df, focal_barcodes, radius = 650L,
+                                   id_col = "Barcode",
+                                   x_col = "imagecol",
+                                   y_col = "imagerow",
+                                   meta_col = "Histology") {
+  stopifnot(all(c(id_col, x_col, y_col, meta_col) %in% names(df)))
+  
+  if (!is.character(focal_barcodes)) {focal_barcodes <- as.character(focal_barcodes)}
+  
+  coords <- as.matrix(df[, c(x_col, y_col)])
+  coords[, 1] <- as.numeric(coords[, 1])
+  coords[, 2] <- as.numeric(coords[, 2])
+  
+  if (anyNA(coords)) {stop("Coordinate columns contain NA or non-numeric values.")}
+  
+  R2 <- radius * radius
+  
+  # Match input barcodes to rows
+  focal_idx <- match(focal_barcodes, df[[id_col]])
+  missing_barcodes <- focal_barcodes[is.na(focal_idx)]
+  
+  if (all(is.na(focal_idx))) {stop("None of the input barcodes were found in df[[id_col]].")}
+  
+  focal_barcodes_found <- focal_barcodes[!is.na(focal_idx)]
+  focal_idx <- focal_idx[!is.na(focal_idx)]
+  
+  ## Find neighbours for each focal barcode
+  out_list <- vector("list", length(focal_idx))
+  
+  for (j in seq_along(focal_idx)) {
+    i <- focal_idx[j]
+    this_id <- df[[id_col]][i]
+    this_coords <- coords[i, ]
+    
+    dx <- as.numeric(coords[, 1]) - as.numeric(this_coords[1])
+    dy <- as.numeric(coords[, 2]) - as.numeric(this_coords[2])
+    d2 <- dx * dx + dy * dy
+    
+    ## Within radius, excluding self
+    nb_idx <- which(d2 > 0 & d2 <= R2)
+    
+    out_list[[j]] <- data.frame(
+      focal_barcode = character(0),
+      neighbour_barcode = character(0),
+      focal_x = numeric(0),
+      focal_y = numeric(0),
+      neighbour_x = numeric(0),
+      neighbour_y = numeric(0),
+      neighbour_histology = character(0),
+      neighbour_clone = character(0),
+      distance = numeric(0),
+      stringsAsFactors = FALSE
+    )
+    if (length(nb_idx) != 0L) {
+      out_list[[j]] <- data.frame(
+        focal_barcode = this_id,
+        neighbour_barcode = as.character(df[[id_col]][nb_idx]),
+        focal_x = this_coords[1],
+        focal_y = this_coords[2],
+        neighbour_x = coords[nb_idx, 1],
+        neighbour_y = coords[nb_idx, 2],
+        neighbour_histology = as.character(df[[meta_col]][nb_idx]),
+        neighbour_clone = as.character(df[["clone"]][nb_idx]),
+        distance = sqrt(d2[nb_idx]),
+        stringsAsFactors = FALSE
+      )
+    }
+  }
+  do.call(rbind, out_list)
+}
+```
+
+```r
 message("Seurat section-by-section start")
 ## Loop, importing single section seurat object generated in Step A, processing, importing metadata and producing graphs
 multisection_plot <- list()
@@ -670,12 +744,12 @@ for (v in seq_along(seurat_visium_list)){
   dir.create(file.path(out_dir_seurat, "clone", section_names[v]), recursive = TRUE, showWarnings = FALSE)
   message(section_names[v])
   seurat_visium_section <- seurat_visium_list[[v]]
-
+  
   ## Adding Histology
   histology_annotations_section <- histology_annotations[(grepl(section_names[v], histology_annotations$Barcode, fixed = TRUE)),]
   seurat_visium_section@meta.data$Histology <- histology_annotations_section[match(colnames(seurat_visium_section), histology_annotations_section$Barcode), "Histology"]
   seurat_visium_section@meta.data$Barcode <- colnames(seurat_visium_section)
-
+  
   ## Adding clonal annotations
   seurat_visium_section$imagerow = seurat_visium_section@images[["slice1"]]@coordinates$imagerow
   seurat_visium_section$imagecol = seurat_visium_section@images[["slice1"]]@coordinates$imagecol
@@ -691,7 +765,7 @@ for (v in seq_along(seurat_visium_list)){
   spot_dist <- median(spot_dist, na.rm = TRUE)
   for (sect_clone in unique(clone_groupings_section[!clone_groupings_section$clone %in% c("0", "Exclude", "Other"), "clone"])){
     message(sect_clone)
-    barcodes_to_keep <- get_neighbour_barcodes(
+    barcodes_to_keep <- neighbour_barcodes(
       df = clone_groupings_section,
       focal_barcodes = clone_groupings_section[clone_groupings_section$clone==sect_clone,"Barcode"],
       radius = ceiling(spot_dist * 1.1)
@@ -705,19 +779,17 @@ for (v in seq_along(seurat_visium_list)){
   
   ### Filtering out if <10 spots on section
   obs_counts <- as.data.frame(table(clone_groupings_section$clone)) ## Label clone with less than 10 barcodes in this section as Exclude
-  if (!((section_names[v] == "ROI1") & (patient_number == "18"))) {
+  if (!((section_names[v] == "ROI1") & (patient_name == "18"))) {
     clone_groupings_section[clone_groupings_section$clone %in% obs_counts[obs_counts$Freq<10,"Var1"], "clone"] <- "Exclude"}
   clone_groupings_section[(clone_groupings_section$Barcode %in% (histology_annotations_section[histology_annotations_section$Histology %in% c("Mixed", "low_QC"), "Barcode"])), "clone"] <- "Exclude"
   
   rownames(clone_groupings_section) <- clone_groupings_section$Barcode
-  clone_groupings_section <- clone_groupings_section[colnames(seurat_visium_section), ]
-  for (clone_meta in c("clone", "clone_noexclude", "clone_V3")) {
-  seurat_visium_section[[clone_meta]] <- clone_groupings[colnames(seurat_visium_section), clone_meta]
-  seurat_visium_section[[clone_meta]][is.na(seurat_visium_section[[clone_meta]])] <- "Other"}
+  seurat_visium_section$clone <- clone_groupings[colnames(seurat_visium_section), "clone"]
+  seurat_visium_section$clone[is.na(seurat_visium_section$clone)] <- "Other"
   
   UMAPspatial_section=as.data.frame(seurat_visium_section@meta.data)
   UMAPspatial_section$Barcode=rownames(UMAPspatial_section)
-
+  
   # ## This section is not neccessary to run this basic pipeline but is required for plotting gene expression and generating section-by-section UMAPs etc.
   # seurat_visium_section <- SCTransform(seurat_visium_section, method = "glmGamPoi", assay = "Spatial", verbose = F, conserve.memory=FALSE, do.scale=TRUE)
   # seurat_visium_section <- RunPCA(seurat_visium_section, assay = "SCT", verbose = FALSE)
@@ -732,29 +804,25 @@ for (v in seq_along(seurat_visium_list)){
   section_label <- paste0(patient_name, " ", section_names[v])
   pt_size_scaling_factor <- 0.011 * (1 / seurat_visium_section@images[["slice1"]]@spot.radius)
   if (pt_size_scaling_factor < 1.4) pt_size_scaling_factor <- 1.4
-
-  p1 <- SpatialDimPlot(seurat_visium_section, group.by = "clone", stroke = NA, pt.size.factor = pt_size_factor, label = FALSE, repel = FALSE, cols = clone_colours) + ggtitle(section_label)
-  p2 <- SpatialDimPlot(seurat_visium_section, group.by = "Histology", stroke = NA, pt.size.factor = pt_size_factor, label = FALSE, repel = FALSE, cols = clone_colours) + ggtitle(section_label)
-  print(p1 + p2)
   
   pdf(paste0(out_dir_seurat, "/clone/", section_names[v], "/Spatial_plots_", patient_name, "_", section_names[v], ".pdf"), width=20, height=10)
-  p1 <- SpatialDimPlot(seurat_visium_section, group.by = "clone", stroke = NA, pt.size.factor = pt_size_factor, label = FALSE, repel = FALSE, cols = clone_colours) + ggtitle(section_label)
-  p2 <- SpatialDimPlot(seurat_visium_section, group.by = "Histology", stroke = NA, pt.size.factor = pt_size_factor, label = FALSE, repel = FALSE, cols = clone_colours) + ggtitle(section_label)
+  p1 <- SpatialDimPlot(seurat_visium_section, group.by = "clone", stroke = NA, pt.size.factor = pt_size_scaling_factor, label = FALSE, repel = FALSE, cols = clone_colours) + ggtitle(section_label)
+  p2 <- SpatialDimPlot(seurat_visium_section, group.by = "Histology", stroke = NA, pt.size.factor = pt_size_scaling_factor, label = FALSE, repel = FALSE, cols = clone_colours) + ggtitle(section_label)
   print(p1 + p2)
   
   dev.off()
   pdf(paste0(out_dir_seurat, "/clone/", section_names[v], "/Spatial_labelled_plots_", patient_name, "_", section_names[v], ".pdf"), width=20, height=10)
-  p1 <- SpatialDimPlot(seurat_visium_section, group.by = "clone", stroke = NA, pt.size.factor = pt_size_factor, label = TRUE, repel = TRUE, cols = clone_colours) + ggtitle(section_label)
-  p2 <- SpatialDimPlot(seurat_visium_section, group.by = "Histology", stroke = NA, pt.size.factor = pt_size_factor, label = TRUE, repel = TRUE, cols = clone_colours) + ggtitle(section_label)
+  p1 <- SpatialDimPlot(seurat_visium_section, group.by = "clone", stroke = NA, pt.size.factor = pt_size_scaling_factor, label = TRUE, repel = TRUE, cols = clone_colours) + ggtitle(section_label)
+  p2 <- SpatialDimPlot(seurat_visium_section, group.by = "Histology", stroke = NA, pt.size.factor = pt_size_scaling_factor, label = TRUE, repel = TRUE, cols = clone_colours) + ggtitle(section_label)
   print(p1 + p2)
   dev.off()
-                                                                                      
+  
   ## Composite plots
   seurat_visium_section$clone <- factor(seurat_visium_section$clone, levels = c("0", clones, "Other", "Exclude"))
   multisection_plot[[v]] <- SpatialDimPlot(seurat_visium_section, group.by = "clone", stroke = NA, pt.size.factor = pt_size_scaling_factor,crop=TRUE, label = FALSE, cols = clone_colours) + ggtitle(section_label) + NoLegend()
   multisection_labelled[[v]] <- SpatialDimPlot(seurat_visium_section, group.by = "clone", stroke = NA, pt.size.factor = pt_size_scaling_factor,crop=TRUE, label = TRUE, repel=TRUE, cols = clone_colours) + ggtitle(section_label) + NoLegend()
   multisection_histology[[v]] <- SpatialDimPlot(seurat_visium_section, group.by = "Histology", stroke = NA, pt.size.factor = pt_size_scaling_factor,crop=TRUE, label = FALSE, cols = histology_cols) + ggtitle(section_label) + NoLegend()
-
+  
   clone_groupings[clone_groupings_section[clone_groupings_section$clone=="Exclude","Barcode"], "clone"] <- "Exclude"
   histology_annotations[clone_groupings_section[clone_groupings_section$clone=="Exclude","Barcode"], "Histology"] <- "Mixed"
 }
@@ -785,7 +853,7 @@ subset(seurat_visium_section, subset = clone %in% c("0", "A"))
 ```
 
 
-## Step 4E) Make iterative changes to the clone calls
+## Step 4E) Run the sampled inferCNV plot
 Re-run the spatial plots and run sampled inferCNV on these clones to assess further changes
 The code below shows how to generate a sampling inferCNV heatmap of the clones. Sampling is done to ensure small clones are still visible on the heatmap, and has the additional benefit of being faster to run (and can usually be run locally)
 ```r
@@ -804,7 +872,7 @@ for (q in seq_along(unique(clone_groupings$clone))) {
 clone_groupings_adjusted <- clone_groupings_adjusted[clone_groupings_adjusted$clone != "Exclude",]
 
 ref_barc <- colnames(seurat_iCNV_object)[seurat_iCNV_object@meta.data[,"reference"]=="Ref"]
-seurat_iCNV_object$clone[colnames(seurat_iCNV_object) %in% ref_barc] <- paste0("Pt", patient_number, "_Benign_Reference")
+seurat_iCNV_object$clone[colnames(seurat_iCNV_object) %in% ref_barc] <- paste0("Pt", patient_name, "_Benign_Reference")
 seurat_iCNV_clonal <- subset(seurat_iCNV_object, cells = c(clone_groupings_adjusted$Barcode, ref_barc))
 
 clonal_annotations <- seurat_iCNV_clonal@meta.data[,c("Barcode","clone")]
@@ -817,7 +885,7 @@ inferCNV_object_clonal <- run_infercnv_pipeline(
   raw_counts_matrix_path = file.path(out_dir_clonal, "clone_sampled/final_counts_clonal.tsv"),
   annotations_path       = file.path(out_dir_clonal, "clone_sampled/final_clonal_annotations.tsv"),
   out_dir                = file.path(out_dir_clonal, "clone_sampled"),
-  ref_group_names        = paste0("Pt", patient_number, "_Benign_Reference"),
+  ref_group_names        = paste0("Pt", patient_name, "_Benign_Reference"),
   resume_mode            = FALSE,
   cluster_by_groups      = TRUE,
   k_obs_groups = 1
@@ -844,7 +912,7 @@ clone_groupings[clone_groupings$clone=="sgl", "clone"] <- "Exclude"
 clone_groupings_adjusted <- clone_groupings[clone_groupings$clone_V1 %in% c("c02"),] ## This means inferCNV only runs on the initial_clone c02
 
 ref_barc <- colnames(seurat_iCNV_object)[seurat_iCNV_object@meta.data[,"reference"]=="Ref"]
-seurat_iCNV_object$clone[colnames(seurat_iCNV_object) %in% ref_barc] <- paste0("Pt", patient_number, "_Benign_Reference")
+seurat_iCNV_object$clone[colnames(seurat_iCNV_object) %in% ref_barc] <- paste0("Pt", patient_name, "_Benign_Reference")
 seurat_iCNV_clonal <- subset(seurat_iCNV_object, cells = c(clone_groupings_adjusted$Barcode, ref_barc))
 clonal_annotations <- seurat_iCNV_clonal@meta.data[,c("Barcode","clone")]
 colnames(clonal_annotations) <- c("Barcode", "Histology")
@@ -855,7 +923,7 @@ inferCNV_object_clonal <- run_infercnv_pipeline(
   raw_counts_matrix_path = file.path(out_dir_clonal, "clone_sampled/final_counts_clonal.tsv"),
   annotations_path       = file.path(out_dir_clonal, "clone_sampled/final_clonal_annotations.tsv"),
   out_dir                = file.path(out_dir_clonal, "clone_sampled"),
-  ref_group_names        = paste0("Pt", patient_number, "_Benign_Reference"),
+  ref_group_names        = paste0("Pt", patient_name, "_Benign_Reference"),
   resume_mode            = FALSE,
   cluster_by_groups      = FALSE,
   k_obs_groups = 3 # this determines the number of clusters and will need to be adapted for each instance
@@ -914,14 +982,26 @@ clone_split[clone_split$Dendrogram.Group==10, "clone"] <- "D"
 clone_split[clone_split$Dendrogram.Group==11, "clone"] <- "E"
 clone_groupings[rownames(clone_split), "clone"] <- clone_split$clone
 ```
-![Final inferCNV heatmap](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/SPACEmapX_github_final_heatmap_12June26.png)
 
 ---
 
 # Step 5) Visualise the clones
+
+
+## Step 5a) Spatial and inferCNV plots
 Now we have the final clone calls, we can regenerate the spatial images, the inferCNV heatmap and do some further analysis on the whole-patient
 
-To regenerate the spatial images & the inferCNV heatmap, use the same code as above. Below we will run through some initial analyses that can be done on the whole patient
+To regenerate the spatial images & the inferCNV heatmap, use the same code as above. 
+
+The final spatial images for this patient are:
+![Final spatial plots](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/SPACEmapX_github_final_spatial_12June26.png)
+
+The final inferCNV heatmap is:
+![Final inferCNV heatmap](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/SPACEmapX_github_final_heatmap_12June26.png)
+
+
+## Step 5b) Whole-patient plots
+Below we will run through some initial analyses that can be done on the whole patient
 ```r
 seurat_visium <- readRDS(file.path(path, "seurat_object.RDS"))
 
@@ -948,8 +1028,10 @@ UMAPspatial$Barcode=rownames(UMAPspatial)
 UMAPspatial <- merge(UMAPspatial, as.matrix(seurat_visium@meta.data), by="Barcode", all=TRUE)
 
 ## PLOT 5i) 
+pdf(paste0(out_dir_seurat, "/clone/patient_analysis/UMAP_annotation_plots_", patient_name, ".pdf"), width=10, height=10)
 DimPlot(seurat_visium, group.by = "Histology", reduction = "umap", label = TRUE, repel=TRUE, label.box = TRUE, label.color="white", cols = histology_cols) + ggtitle(paste0("Histology on UMAP in ", patient_name))
 DimPlot(seurat_visium, group.by = "clone", reduction = "umap", label = TRUE, repel=TRUE,label.box = TRUE, label.color="white", cols = clone_colours) + ggtitle(paste0("Clones on UMAP in ", patient_name))
+dev.off()
 
 ## PLOT 5ii) -  Show % of each clone is which Histology
 df_percent <- UMAPspatial %>%
@@ -958,23 +1040,22 @@ df_percent <- UMAPspatial %>%
   mutate(percent = (n / sum(n)) * 100) %>%
   ungroup() %>%
   complete(clone, Histology, fill = list(n = 0, percent = 0))
+pdf(paste0(out_dir_seurat, "/clone/patient_analysis", "/histology_per_clone_", patient_name, ".pdf"), width=8, height=4)
 ggplot() +
   geom_col(data=df_percent, aes(x=clone, y=percent, fill=as.factor(Histology)), position=position_dodge(), colour="black") +
   labs(x="Clone", y="%", title=paste0("% of each Histology Per Clone in ", patient_name)) +
   theme_light() + ylim(0,100) +
   scale_fill_manual(values = histology_cols, name="Histology") +
   theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust=1))
+dev.off()
 ```
-
-The final spatial images for this patient are:
-![Final spatial plots](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/SPACEmapX_github_final_spatial_12June26.png)
 
 Examples of the additional whole-patient plots:
 ![Whole-patient plots](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/SPACEmapX_github_whole_patient_plots_12June26.png)
 
 
 
-## Step 5B) Visualise the clones as a cross-section
+## Step 5C) Visualise the clones as a cross-section
 In order to generate a cross-section plot, we use the list of spatial images generated above (multisection_plot). 
 The design parameter then determines the layout (where A = section_names[1], B = section_names[2], and so on)
 
@@ -1025,7 +1106,7 @@ Cross-section plot:
 
 
 
-# ComplexHeatmap plotting of inferCNV outputs
+## Step 5D) ComplexHeatmap plotting of inferCNV outputs
 
 By applying the function presented here:
 https://github.com/spatial-research/OncoClonifyST/blob/main/R/infercnv_heatmap_visualization.R
@@ -1039,7 +1120,7 @@ colnames(histology_annotations) <- c("Barcode", "Histology")
 histology_annotations <- histology_annotations[histology_annotations$Barcode %in% colnames(inferCNV_object_clonal@expr.data), ]
 rownames(histology_annotations) <- histology_annotations$Barcode
 
-histology_annotations$Histology <- gsub(paste0("Pt", patient_number, "_Benign_Reference"), "Benign", histology_annotations$Histology)
+histology_annotations$Histology <- gsub(paste0("Pt", patient_name, "_Benign_Reference"), "Benign", histology_annotations$Histology)
 histology_cols <- c(histology_cols, "Benign"="#CAF0F8")
 
 section_names_order <- gsub("\\-", "\\.", section_names)
