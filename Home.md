@@ -1052,7 +1052,7 @@ dev.off()
 ```
 
 Examples of the additional whole-patient plots:
-![Whole-patient plots](Guide_Figures/SPACEmapX_github_whole_patient_plots_12June26.png)
+![Whole-patient plots](https://github.com/SPACEgroupX/SPACEmapX/blob/main/Guide_Figures/SPACEmapX_github_whole_patient_plots_12June26.png)
 
 
 
@@ -1103,7 +1103,7 @@ ggsave(file.path(out_dir_seurat, "clone", paste0("Spatial_cross_section_", patie
        prostate, width  = wp_layout$width_div, height = wp_layout$height)
 ```
 Cross-section plot:
-![Spatial cross-section combined plot](Guide_Figures/SPACEmapX_github_cross_section_12June26.png)
+![Spatial cross-section combined plot](https://github.com/SPACEgroupX/SPACEmapX/blob/main/Guide_Figures/SPACEmapX_github_cross_section_12June26.png)
 
 
 
