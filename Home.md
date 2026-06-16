@@ -995,7 +995,7 @@ Now we have the final clone calls, we can regenerate the spatial images, the inf
 To regenerate the spatial images & the inferCNV heatmap, use the same code as above. 
 
 The final spatial images for this patient are:
-![Final spatial plots](Guide_Figures/SPACEmapX_github_final_spatial_12June26.png)
+![Final spatial plots](https://github.com/SPACEgroupX/SPACEmapX/blob/main/Guide_Figures/SPACEmapX_github_final_spatial_12June26.png)
 
 The final inferCNV heatmap is:
 ![Final inferCNV heatmap](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/SPACEmapX_github_final_heatmap_12June26.png)
