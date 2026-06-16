@@ -659,7 +659,7 @@ Now we loop through each section, generating the necessary sections before combi
 - During this step, we also filter out all spots which have no direct neighbouring spots of the same clone (through a nearest neighbours approach). This serves to remove anomalies and simplify downstream analyses.
 - Additionally, in a situation where any clone has <10 barcodes on a single section, those <10 barcodes are excluded. This is because having at least 10 barcodes in one location is a prerequisite for the annotation of a clone, alongside having a unique CNV profile
 
-### Additonal function
+### Additonal function needed
 This function enables us to remove any spots which have no direct neighbouring spots of the same clone 
 ```r
 neighbour_barcodes <- function(df, focal_barcodes, radius = 650L,
@@ -734,6 +734,7 @@ neighbour_barcodes <- function(df, focal_barcodes, radius = 650L,
 }
 ```
 
+## Loop through each section and generate plots
 ```r
 message("Seurat section-by-section start")
 ## Loop, importing single section seurat object generated in Step A, processing, importing metadata and producing graphs
@@ -994,7 +995,7 @@ Now we have the final clone calls, we can regenerate the spatial images, the inf
 To regenerate the spatial images & the inferCNV heatmap, use the same code as above. 
 
 The final spatial images for this patient are:
-![Final spatial plots](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/SPACEmapX_github_final_spatial_12June26.png)
+![Final spatial plots](Guide_Figures/SPACEmapX_github_final_spatial_12June26.png)
 
 The final inferCNV heatmap is:
 ![Final inferCNV heatmap](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/SPACEmapX_github_final_heatmap_12June26.png)
@@ -1051,7 +1052,7 @@ dev.off()
 ```
 
 Examples of the additional whole-patient plots:
-![Whole-patient plots](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/SPACEmapX_github_whole_patient_plots_12June26.png)
+![Whole-patient plots](Guide_Figures/SPACEmapX_github_whole_patient_plots_12June26.png)
 
 
 
@@ -1102,7 +1103,7 @@ ggsave(file.path(out_dir_seurat, "clone", paste0("Spatial_cross_section_", patie
        prostate, width  = wp_layout$width_div, height = wp_layout$height)
 ```
 Cross-section plot:
-![Spatial cross-section combined plot](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/SPACEmapX_github_cross_section_12June26.png)
+![Spatial cross-section combined plot](Guide_Figures/SPACEmapX_github_cross_section_12June26.png)
 
 
 
