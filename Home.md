@@ -77,7 +77,7 @@ The code assumes that each patient has one or more Visium sections, and that eac
 There are 3 inputs generated here to be used downstream, 1) a combined dataframe of histology per barcode (histology_annotations), 2) a seurat object of with RNA data from all sections combined (seurat_object), 3) a list of seurat object with RNA data and spatial images (seurat_visium_list)
 
 ```r                                      
-histology_annotations <- data.frame(Barcode = character(), Initial_Histology = character(), stringsAsFactors = FALSE)
+histology_annotations <- data.frame(Barcode = character(), Histology = character(), stringsAsFactors = FALSE)
 seurat_visium_list <- list()
 seurat_list <- list()
 
@@ -91,7 +91,7 @@ for (sn in seq_along(section_names)){
   
   ## Load histology
   histology_annotations_section <- read.csv(file.path(histology_input_path, paste0(histologyannotations_file_list[sn],".csv")))
-  colnames(histology_annotations_section) <- c("Barcode", "Initial_Histology")
+  colnames(histology_annotations_section) <- c("Barcode", "Histology")
   histology_annotations_section$Barcode <- paste0(patient_name, "_", section_names[sn], "_", histology_annotations_section$Barcode)
   histology_annotations_section$Barcode <- gsub("-", ".", histology_annotations_section$Barcode)
   rownames(histology_annotations_section) <- histology_annotations_section$Barcode
@@ -119,7 +119,10 @@ for (sn in seq_along(section_names)){
 seurat_object <- merge(seurat_list[[1]], y = seurat_list[-1])
 seurat_object[["Spatial"]] <- JoinLayers(seurat_object[["Spatial"]])
 
-saveRDS(seurat_object, file.path(path, "seurat_object_noSampling.RDS"))
+seurat_object <- subset(x = seurat_object, subset = nCount_Spatial > 1000)
+seurat_object <- subset(x = seurat_object, subset = nFeature_Spatial > 500)
+
+saveRDS(seurat_object, file.path(path, "seurat_object.RDS"))
 write.csv(histology_annotations, file.path(path, "annotations_combined.csv"))
 ```
 
@@ -334,7 +337,7 @@ run_infercnv_pipeline(
 
 ## Step 3A) First we add the reference into the seurat object and filter for the barcodes we want to input into inferCNV (Cancer & Benign) 
 ```r
-seurat_iCNV_object <- readRDS(paste0(path, "/seurat_object_noSampling.RDS"))
+seurat_iCNV_object <- readRDS(paste0(path, "/seurat_object.RDS"))
 
 epithelial_cell_types = c("Benign", "GG1", "GG2", "GG3", "GG4", "GG5", "Metastatic") # select the Histology types that you want to include in the clones (e.g. epithelial benign & cancer)
 
@@ -555,16 +558,16 @@ seurat_iCNV_object <- readRDS(paste0(path, "/seurat_iCNV_object.RDS"))
 seurat_visium_list <- list()
 for (sn in seq_along(section_names)){
   message(section_names[sn])
-  count_matrix <- Read10X_h5(file.path(data_path, file_location[sn], "filtered_feature_bc_matrix.h5"), use.names = FALSE)
+  count_matrix <- Read10X_h5(file.path(data_input_path, file_location[sn], "filtered_feature_bc_matrix.h5"), use.names = FALSE)
   colnames(count_matrix) <- paste0(patient_name, "_", section_names[sn], "_", colnames(count_matrix))
   colnames(count_matrix) <- gsub("-", ".", colnames(count_matrix))
   
   seurat_visium_image <- Read10X_Image(
-    file.path(data_path, file_location[sn], "spatial"), image.name = "tissue_lowres_image.png",
+    file.path(data_input_path, file_location[sn], "spatial"), image.name = "tissue_lowres_image.png",
     assay = "Spatial", slice = "slice1",
     filter.matrix = TRUE, image.type = "VisiumV2")
   seurat_visium <- Load10X_Spatial(
-    file.path(data_path, file_location[sn]), filename = "filtered_feature_bc_matrix.h5",
+    file.path(data_input_path, file_location[sn]), filename = "filtered_feature_bc_matrix.h5",
     assay = "Spatial", slice = "slice1", filter.matrix = TRUE, to.upper = FALSE,
     image=seurat_visium_image)
   seurat_visium <- RenameCells(seurat_visium, new.names = colnames(count_matrix))
