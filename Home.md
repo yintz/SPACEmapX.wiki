@@ -12,7 +12,7 @@ Users are reccomended to use the mamba virtual environment manager (mamba.readth
 
 The practise dataset includes all required raw data for Patient 20, composed of 7 10x Genomics Visium V2 spatial transcriptomic sections. Along with histology annotations, the siCNV_GeneOrderFile.tsv needed to run inferCNV and some additional files (practise_dataset/clone_splits) required to generate the final clone calls which are explained in more depth throughout the guide below.
  
-
+This pipeline is based on InferCNV v1.22.0 and Seurat v5.0.3, alongisde heavy use of tiydverse v2.0.0 and ggplot2 v3.5.2 with viridis v0.6.5 colour palette.
 
 
 ## Pipeline overview
