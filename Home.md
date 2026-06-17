@@ -6,7 +6,7 @@ We would like to express huge thanks to the team at Broad institute who created 
 
 
 ## Code and example data
-The R code present at practise_dataset/minimal_functioning_pipeline.R can be used out-of-the-box, to run the practise_dataset. 
+The R code present at practise_dataset/minimal_functioning_pipeline.R can be used out-of-the-box, to run the practise_dataset data. 
 
 Users are reccomended to use the mamba virtual environment manager (mamba.readthedocs.io). For which, the practise_dataset/SPACEmapX_mamba_env.yml environment file can be used to easily to install all neccessary packages using "mamba env create -f environment.yml"
 
