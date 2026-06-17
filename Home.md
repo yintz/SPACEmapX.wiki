@@ -1,10 +1,22 @@
 # SPACEmapX workflow wiki
 
-This page documents the main stages of the SPACEmapX inferCNV workflow for analysing spatial transcriptomics data. The schematic below summarises the full pipeline, from input Visium data and spot-wise histology annotations through to clone refinement, clonal-tree construction, and spatial clone visualisation.
+This page documents the main stages of the SPACEmapX inferCNV workflow for analysing spatial transcriptomics data. 
 
-![SPACEmapX workflow](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/Pipeline_Overview_June26.png)
+We would like to express huge thanks to the team at Broad institute who created the inferCNV package used during this pipeline (github.com/broadinstitute).
+
+
+## Code and example data
+The R code present at practise_dataset/minimal_functioning_pipeline.R can be used out-of-the-box, to run the practise_dataset. 
+
+Users are reccomended to use the mamba virtual environment manager (mamba.readthedocs.io). For which, the practise_dataset/SPACEmapX_mamba_env.yml environment file can be used to easily to install all neccessary packages using "mamba env create -f environment.yml"
+
+The practise dataset includes all required raw data for Patient 20, composed of 7 10x Genomics Visium V2 spatial transcriptomic sections. Along with histology annotations, the siCNV_GeneOrderFile.tsv needed to run inferCNV and some additional files (practise_dataset/clone_splits) required to generate the final clone calls which are explained in more depth throughout the guide below.
+ 
+
+
 
 ## Pipeline overview
+The table & schematic below summarises the full pipeline, from input Visium data and spot-wise histology annotations through to clone refinement, clonal-tree construction, and spatial clone visualisation.
 
 | Step | Purpose | Main output |
 |---|---|---|
@@ -15,10 +27,9 @@ This page documents the main stages of the SPACEmapX inferCNV workflow for analy
 | Step5 | Overlay clone calls onto spatial sections. | Spatial maps showing clone distribution across neighbouring tissue sections. |
 | Step6 | Generate a clonal tree. | Hierarchical clone ordering based on manually assessed major CNAs. |
 
+![SPACEmapX workflow](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/Pipeline_Overview_June26.png)
+
 ---
-
-
-
 
 # Step 0 - Set packages and paths
 
