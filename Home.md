@@ -1,6 +1,6 @@
 # SPACEmapX workflow wiki
 
-This page documents the main stages of the SPACEmapX inferCNV workflow for analysing spatial transcriptomics data. 
+This page documents the main stages of the SPACEmapX workflow for analysing CNV profiles of data from spatial transcriptomics platforms, in order to determine clonal relationships in solid cancers. 
 
 We would like to express huge thanks to the team at Broad institute who created the inferCNV package used during this pipeline (github.com/broadinstitute).
 
