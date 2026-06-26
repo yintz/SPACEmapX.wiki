@@ -28,7 +28,7 @@ The table & schematic below summarises the full pipeline, from input Visium data
 | Step5 | Overlay clone calls onto spatial sections. | Spatial maps showing clone distribution across neighbouring tissue sections. |
 | Step6 | Generate a clone tree. | Hierarchical clone ordering based on manually assessed major CNAs. |
 
-![SPACEmapX workflow](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/Pipeline_Overview_June26.png)
+![SPACEmapX workflow](https://github.com/SPACEgroupX/SPACEmapX/blob/547fe499152a9e925e488d8abcac92eae0f0d865/Guide_Figures/Pipeline_Overview_June26.png)
 
 ---
 
