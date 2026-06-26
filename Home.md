@@ -15,17 +15,18 @@ The practise dataset includes all required raw data for Patient 20, composed of 
 This pipeline is based on InferCNV v1.22.0 and Seurat v5.0.3, alongisde heavy use of tiydverse v2.0.0 and ggplot2 v3.5.2 with viridis v0.6.5 colour palette.
 
 
+
 ## Pipeline overview
 The table & schematic below summarises the full pipeline, from input Visium data and spot-wise histology annotations through to clone refinement, clonal-tree construction, and spatial clone visualisation.
 
 | Step | Purpose | Main output |
 |---|---|---|
 | Step1 | Load section-level Visium count matrices, spatial images, and spot-wise histology annotations. | A merged Seurat object containing all sections for one patient, plus matched histology metadata. |
-| Step2 | Select the cleanest unaltered benign epithelial reference set. | Reference spot groupings for downstream inferCNV runs. |
+| Step2 | Select the cleanest unaltered benign epithelial reference set. | Set of reference spots for downstream inferCNV runs. |
 | Step3 | Cluster epithelial barcodes using inferCNV output. | Initial clone groupings derived from copy-number signal. |
-| Step4 | Refine clone assignments. | Final clone labels with interpretable CNA signal and spatial plausibility. |
+| Step4 | Refine clone assignments. | Final clone labels with unique CNA signal and spatial plausibility. |
 | Step5 | Overlay clone calls onto spatial sections. | Spatial maps showing clone distribution across neighbouring tissue sections. |
-| Step6 | Generate a clonal tree. | Hierarchical clone ordering based on manually assessed major CNAs. |
+| Step6 | Generate a clone tree. | Hierarchical clone ordering based on manually assessed major CNAs. |
 
 ![SPACEmapX workflow](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/Pipeline_Overview_June26.png)
 
@@ -124,7 +125,8 @@ for (sn in seq_along(section_names)){
     assay = "Spatial", slice = "slice1",
     filter.matrix = TRUE, to.upper = FALSE,
     image=seurat_visium_image)
-  seurat_visium <- RenameCells(seurat_visium, new.names = colnames(count_matrix))
+  seurat_visium <- RenameCells(seurat_visium, new.names = paste0(patient_name, "_", section_names[sn], "_", colnames(seurat_visium)))
+  seurat_visium <- RenameCells(seurat_visium, new.names = gsub("-", ".", colnames(seurat_visium)))
   seurat_visium_list[[sn]] <- seurat_visium
 }
 seurat_object <- merge(seurat_list[[1]], y = seurat_list[-1])
@@ -581,7 +583,8 @@ for (sn in seq_along(section_names)){
     file.path(data_input_path, file_location[sn]), filename = "filtered_feature_bc_matrix.h5",
     assay = "Spatial", slice = "slice1", filter.matrix = TRUE, to.upper = FALSE,
     image=seurat_visium_image)
-  seurat_visium <- RenameCells(seurat_visium, new.names = colnames(count_matrix))
+  seurat_visium <- RenameCells(seurat_visium, new.names = paste0(patient_name, "_", section_names[sn], "_", colnames(seurat_visium)))
+  seurat_visium <- RenameCells(seurat_visium, new.names = gsub("-", ".", colnames(seurat_visium)))
   seurat_visium_list[[sn]] <- seurat_visium
 }
 names(seurat_visium_list) <- section_names
@@ -1180,7 +1183,30 @@ For this example patient, the key CNVs have been highlighted here:
 - We also made these decisions based on the assumption that a double loss could not be re-gained.
 - In certain rare situations, it was important to determine which chromatid the gains/lossses occured. In these situations of gains/losses of whole chromatid (or arms), we determined that these could occur on either the chromatid that was carrying the single losses and gains that had already occured in previous clones (ipsilateral), or on the normal unaltered arm (contralateral) if this was still present.
 
-By then determining the logic ordering of these CNVs, we can determine the clonal tree:
+By then determining the logic ordering of these CNVs, we can determine the clonal tree.
+
+Finally, in the clone trees, the line lengths are determined by the number of major CNA. While the circle sizes are determined by the number of barcodes in that clone. The code below generates these sizes (in cm) normalised to 10,000 barcodes to enable comparison between patients
+```r
+clone_freq <- as.data.frame(table(clone_groupings$clone))
+min_freq      <- min(clone_freq$Freq, na.rm = TRUE)
+sampled       <- round((clone_freq$Freq - min_freq) * 0.1, 0) + min_freq
+scale_factor_unsampled  <- clone_freq$Freq / max(clone_freq$Freq, na.rm = TRUE)
+scale_factor_10k <- sampled / 1000
+max_size=10 #cm
+
+result_df <- data.frame(
+  "Clone"       = clone_freq$Var1,
+  "Sampled #"   = sampled,
+  "Total spots" = clone_freq$Freq,
+  "Scale factor"= round(scale_factor_unsampled, 2),
+  "Area (cm^2)" = round((max_size * scale_factor_unsampled), 2),
+  "Diameter"    = round(2*sqrt((max_size*scale_factor_unsampled) / pi), 2),
+  "Scale factor 10k"= round(scale_factor_10k, 2),
+  "Area (cm^2) 10k" = round((max_size * scale_factor_10k), 2),
+  "Diameter 10k"    = round(2*sqrt((max_size*scale_factor_10k) / pi), 2),
+  check.names   = FALSE)
+write.csv(result_df, paste0(out_dir, "/phylo_tree_clonal_freq_circle_size_", patient_name,".csv")) 
+```
 
 ![Final Clonal Tree](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/SPACEmapX_github_clonal_tree_12June26.png)
 
