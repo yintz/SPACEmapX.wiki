@@ -1208,7 +1208,7 @@ result_df <- data.frame(
 write.csv(result_df, paste0(out_dir, "/phylo_tree_clonal_freq_circle_size_", patient_name,".csv")) 
 ```
 
-![Final Clonal Tree](https://github.com/SPACEgroupX/SPACEmapX/blob/a53e987a054c7e7e39d59df0043493aa7006b05b/Guide_Figures/SPACEmapX_github_clonal_tree_12June26.png)
+![Final Clonal Tree](https://github.com/SPACEgroupX/SPACEmapX/blob/092e4f46c70eca722970c9f9d937c3a407c6aff7/Guide_Figures/SPACEmapX_github_clonal_tree_12June26.png)
 
 
 
