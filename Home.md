@@ -42,6 +42,8 @@ library(Seurat)
 library(infercnv)
 library(viridis)
 sessionInfo()
+# R version 4.4.3 (2025-02-28)
+# Other attached packages: viridis_0.6.5, viridisLite_0.4.3, infercnv_1.22.0, Seurat_5.0.3, SeuratObject_5.1.0, sp_2.2-0, lubridate_1.9.4, forcats_1.0.0, stringr_1.6.0, dplyr_1.2.1, purrr_1.2.2, readr_2.1.5, tidyr_1.3.2, tibble_3.3.1, ggplot2_4.0.2, tidyverse_2.0.0
 
 path = "~/SPACEmapX_github/pt20_practise_dataset/outputs"
 data_input_path = "~/SPACEmapX_github/pt20_practise_dataset/input_data/Prostate_and_Lymph_nodes"
